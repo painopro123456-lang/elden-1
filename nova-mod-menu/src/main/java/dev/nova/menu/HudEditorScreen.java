@@ -1,7 +1,7 @@
 package dev.nova.menu;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import java.util.List;
 public final class HudEditorScreen extends Screen {
@@ -9,14 +9,14 @@ public final class HudEditorScreen extends Screen {
     private static final List<String> IDS=List.of("INFO","ARMOR","KEYS","EFFECTS","TARGET");
     private String dragging, selected="INFO";
     private int dx,dy;
-    public HudEditorScreen(){super(Text.literal("NOVA HUD EDITOR"));}
+    public HudEditorScreen(){super(Component.literal("NOVA HUD EDITOR"));}
     public boolean shouldPause(){return false;}
     private int anchorX(String id){return HudLayout.x(id,switch(id){case "EFFECTS"->width-6;case "TARGET"->width/2;case "KEYS"->width-82;default->8;});}
     private int top(String id){return HudLayout.y(id,switch(id){case "ARMOR"->height-76;case "KEYS"->height-78;case "TARGET"->height-54;default->6;});}
     private int left(String id){return id.equals("EFFECTS")?anchorX(id)-150:id.equals("TARGET")?anchorX(id)-62:anchorX(id);}
     private int bw(String id){return id.equals("INFO")?160:id.equals("ARMOR")?104:id.equals("KEYS")?86:id.equals("EFFECTS")?150:124;}
     private int bh(String id){return id.equals("INFO")?42:id.equals("ARMOR")?30:id.equals("KEYS")?64:id.equals("EFFECTS")?48:24;}
-    public void render(DrawContext c,int mx,int my,float d){
+    public void render(GuiGraphics c,int mx,int my,float d){
         renderBackground(c,mx,my,d);
         for(int x=0;x<width;x+=GRID)c.fill(x,0,x+1,height,0x283F6078);
         for(int y=0;y<height;y+=GRID)c.fill(0,y,width,y+1,0x283F6078);
