@@ -211,10 +211,10 @@ jobs:
           p = root / "NovaHud.java"
           s = p.read_text()
           edits = [
-              ('        if (NovaMenu.MODULES.enabled("FPS"))', '        if (HudLayout.visible("INFO") && NovaMenu.MODULES.enabled("FPS"))'),
-              ('        if (NovaMenu.MODULES.enabled("Coordinates")', '        if (HudLayout.visible("INFO") && (NovaMenu.MODULES.enabled("Coordinates")'),
+              ('        if(NovaMenu.MODULES.enabled("FPS"))', '        if (HudLayout.visible("INFO") && NovaMenu.MODULES.enabled("FPS"))'),
+              ('        if(NovaMenu.MODULES.enabled("Coordinates")', '        if (HudLayout.visible("INFO") && (NovaMenu.MODULES.enabled("Coordinates")'),
               ('||NovaMenu.MODULES.enabled("Current Coordinates")) {', '||NovaMenu.MODULES.enabled("Current Coordinates"))) {'),
-              ('        if (NovaMenu.MODULES.enabled("Direction")', '        if (HudLayout.visible("INFO") && (NovaMenu.MODULES.enabled("Direction")'),
+              ('        if(NovaMenu.MODULES.enabled("Direction")', '        if (HudLayout.visible("INFO") && (NovaMenu.MODULES.enabled("Direction")'),
               ('||NovaMenu.MODULES.enabled("Current Direction"))', '||NovaMenu.MODULES.enabled("Current Direction")))'),
               ('        if(NovaMenu.MODULES.enabled("Armor Status")||NovaMenu.MODULES.enabled("Armor Total"))', '        if(HudLayout.visible("ARMOR")&&(NovaMenu.MODULES.enabled("Armor Status")||NovaMenu.MODULES.enabled("Armor Total")))'),
               ('        if(NovaMenu.MODULES.enabled("Keystrokes"))', '        if(HudLayout.visible("KEYS")&&NovaMenu.MODULES.enabled("Keystrokes"))'),
@@ -227,7 +227,7 @@ jobs:
               s=s.replace(old,new,1)
           # Add numeric durability percentages beneath armor icons, retaining the vanilla-style bar.
           old='                c.fill(px+2,y+17,px+15,y+19,0xFF333333); c.fill(px+2,y+17,px+2+bar,y+19,color);'
-          new=old+'\n                String pct=remaining+"%"; c.drawTextWithShadow(mc.textRenderer,pct,px+1,y+20,color);'
+          new=old+'\n                String pct=stack.getMaxDamage()>0?Integer.toString(Math.round(100f*remaining/stack.getMaxDamage()))+"%":"∞"; c.drawTextWithShadow(mc.textRenderer,pct,px+1,y+20,color);'
           if old not in s: raise SystemExit("Armor durability bar patch target missing")
           s=s.replace(old,new,1)
           p.write_text(s)
