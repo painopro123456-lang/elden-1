@@ -106,6 +106,132 @@ jobs:
           s=s.replace(old,'            while (openHudEditor.wasPressed()) { if (client.currentScreen == null) client.setScreen(new HudEditorScreen()); }\n'+old,1)
           p.write_text(s)
           print("Added persistent snap-to-grid HUD editor and Right Alt shortcut.")
+          # Harden HUD layout persistence and editor interactions.
+          (root / "HudLayout.java").write_text("""package dev.nova.menu;
+          import java.io.*;
+          import java.nio.file.*;
+          import java.util.*;
+          public final class HudLayout {
+              private static final List<String> IDS = List.of("INFO","ARMOR","KEYS","EFFECTS","TARGET");
+              private static final Map<String,int[]> POS = new HashMap<>();
+              private static final Set<String> HIDDEN = new HashSet<>();
+              private static Path file;
+              private HudLayout() {}
+              public static void init(Path dir) {
+                  file = dir.resolve("nova-hud-layout.properties");
+                  POS.clear(); HIDDEN.clear();
+                  if (!Files.exists(file)) return;
+                  Properties p = new Properties();
+                  try (Reader r = Files.newBufferedReader(file)) {
+                      p.load(r);
+                      for (String id : IDS) {
+                          String v = p.getProperty(id);
+                          if (v != null) {
+                              String[] a = v.split(",");
+                              if (a.length == 2) try { POS.put(id, new int[]{Integer.parseInt(a[0].trim()), Integer.parseInt(a[1].trim())}); } catch (NumberFormatException ignored) {}
+                          }
+                          if (Boolean.parseBoolean(p.getProperty(id + ".hidden", "false"))) HIDDEN.add(id);
+                      }
+                  } catch (IOException ignored) {}
+              }
+              public static int x(String id,int fallback) { int[] p=POS.get(id); return p==null?fallback:p[0]; }
+              public static int y(String id,int fallback) { int[] p=POS.get(id); return p==null?fallback:p[1]; }
+              public static boolean visible(String id) { return !HIDDEN.contains(id); }
+              public static void toggleVisible(String id) { if (!HIDDEN.add(id)) HIDDEN.remove(id); save(); }
+              public static void move(String id,int x,int y) { POS.put(id,new int[]{x,y}); }
+              public static void reset() { POS.clear(); HIDDEN.clear(); save(); }
+              public static void save() {
+                  if (file==null) return;
+                  Properties p=new Properties();
+                  POS.forEach((k,v)->p.setProperty(k,v[0]+","+v[1]));
+                  for(String id:HIDDEN) p.setProperty(id+".hidden","true");
+                  try { Files.createDirectories(file.getParent()); try(Writer w=Files.newBufferedWriter(file)){p.store(w,"NOVA HUD layout");} } catch(IOException ignored) {}
+              }
+          }
+          """)
+          (root / "HudEditorScreen.java").write_text("""package dev.nova.menu;
+          import net.minecraft.client.gui.DrawContext;
+          import net.minecraft.client.gui.screen.Screen;
+          import net.minecraft.text.Text;
+          import org.lwjgl.glfw.GLFW;
+          import java.util.List;
+          public final class HudEditorScreen extends Screen {
+              private static final int GRID=8;
+              private static final List<String> IDS=List.of("INFO","ARMOR","KEYS","EFFECTS","TARGET");
+              private String dragging, selected="INFO";
+              private int dx,dy;
+              public HudEditorScreen(){super(Text.literal("NOVA HUD EDITOR"));}
+              public boolean shouldPause(){return false;}
+              private int anchorX(String id){return HudLayout.x(id,switch(id){case "EFFECTS"->width-6;case "TARGET"->width/2;case "KEYS"->width-82;default->8;});}
+              private int top(String id){return HudLayout.y(id,switch(id){case "ARMOR"->height-76;case "KEYS"->height-78;case "TARGET"->height-54;default->6;});}
+              private int left(String id){return id.equals("EFFECTS")?anchorX(id)-150:id.equals("TARGET")?anchorX(id)-62:anchorX(id);}
+              private int bw(String id){return id.equals("INFO")?160:id.equals("ARMOR")?104:id.equals("KEYS")?86:id.equals("EFFECTS")?150:124;}
+              private int bh(String id){return id.equals("INFO")?42:id.equals("ARMOR")?30:id.equals("KEYS")?64:id.equals("EFFECTS")?48:24;}
+              public void render(DrawContext c,int mx,int my,float d){
+                  renderBackground(c,mx,my,d);
+                  for(int x=0;x<width;x+=GRID)c.fill(x,0,x+1,height,0x283F6078);
+                  for(int y=0;y<height;y+=GRID)c.fill(0,y,width,y+1,0x283F6078);
+                  c.fill(12,10,Math.min(width-12,500),58,0xE916202B);
+                  c.drawText(textRenderer,"NOVA / HUD EDITOR",22,18,0xFFF2F7FC,false);
+                  c.drawText(textRenderer,"DRAG  •  GRID 8PX  •  V HIDE/SHOW  •  R RESET  •  ESC CLOSE",22,36,0xFF9CB0C2,false);
+                  for(String id:IDS){
+                      int x=left(id),y=top(id),w=bw(id),h=bh(id);
+                      int fill=HudLayout.visible(id)?0xB91C2835:0xB9442525;
+                      c.fill(x,y,x+w,y+h,fill);
+                      c.fill(x,y,x+w,y+2,id.equals(selected)?0xFFFFD166:0xFF8CDBFF);
+                      c.drawText(textRenderer,id+(HudLayout.visible(id)?"":" (HIDDEN)"),x+7,y+8,0xFFF2F7FC,false);
+                      if(id.equals(selected)){c.fill(x,y,x+w,y+1,0xFFFFD166);c.fill(x,y+h-1,x+w,y+h,0xFFFFD166);}
+                  }
+                  super.render(c,mx,my,d);
+              }
+              public boolean mouseClicked(double x,double y,int b){
+                  if(b!=0)return super.mouseClicked(x,y,b);
+                  for(String id:IDS){int l=left(id),t=top(id);if(x>=l&&x<=l+bw(id)&&y>=t&&y<=t+bh(id)){selected=id;dragging=id;dx=(int)x-anchorX(id);dy=(int)y-top(id);return true;}}
+                  return true;
+              }
+              public boolean mouseDragged(double x,double y,int b,double sx,double sy){
+                  if(dragging!=null&&b==0){
+                      int ax=(int)Math.round((x-dx)/(double)GRID)*GRID;
+                      int ay=(int)Math.round((y-dy)/(double)GRID)*GRID;
+                      ax=Math.max(0,Math.min(width,ax)); ay=Math.max(0,Math.min(height,ay));
+                      HudLayout.move(dragging,ax,ay); return true;
+                  }
+                  return super.mouseDragged(x,y,b,sx,sy);
+              }
+              public boolean mouseReleased(double x,double y,int b){if(b==0){dragging=null;HudLayout.save();return true;}return super.mouseReleased(x,y,b);}
+              public boolean keyPressed(int k,int s,int m){
+                  if(k==GLFW.GLFW_KEY_R){HudLayout.reset();return true;}
+                  if(k==GLFW.GLFW_KEY_V){HudLayout.toggleVisible(selected);return true;}
+                  if(k==GLFW.GLFW_KEY_ESCAPE){close();return true;}
+                  return super.keyPressed(k,s,m);
+              }
+          }
+          """)
+          # Ensure each draggable HUD group respects its saved visibility.
+          p = root / "NovaHud.java"
+          s = p.read_text()
+          edits = [
+              ('        if (NovaMenu.MODULES.enabled("FPS"))', '        if (HudLayout.visible("INFO") && NovaMenu.MODULES.enabled("FPS"))'),
+              ('        if (NovaMenu.MODULES.enabled("Coordinates")', '        if (HudLayout.visible("INFO") && (NovaMenu.MODULES.enabled("Coordinates")'),
+              ('||NovaMenu.MODULES.enabled("Current Coordinates")) {', '||NovaMenu.MODULES.enabled("Current Coordinates"))) {'),
+              ('        if (NovaMenu.MODULES.enabled("Direction")', '        if (HudLayout.visible("INFO") && (NovaMenu.MODULES.enabled("Direction")'),
+              ('||NovaMenu.MODULES.enabled("Current Direction"))', '||NovaMenu.MODULES.enabled("Current Direction")))'),
+              ('        if(NovaMenu.MODULES.enabled("Armor Status")||NovaMenu.MODULES.enabled("Armor Total"))', '        if(HudLayout.visible("ARMOR")&&(NovaMenu.MODULES.enabled("Armor Status")||NovaMenu.MODULES.enabled("Armor Total")))'),
+              ('        if(NovaMenu.MODULES.enabled("Keystrokes"))', '        if(HudLayout.visible("KEYS")&&NovaMenu.MODULES.enabled("Keystrokes"))'),
+              ('        if(NovaMenu.MODULES.enabled("Potion Effects"))', '        if(HudLayout.visible("EFFECTS")&&NovaMenu.MODULES.enabled("Potion Effects"))'),
+              ('        if(NovaMenu.MODULES.enabled("Target Information")', '        if(HudLayout.visible("TARGET")&&(NovaMenu.MODULES.enabled("Target Information")'),
+              ('||NovaMenu.MODULES.enabled("Current Target"))', '||NovaMenu.MODULES.enabled("Current Target")))'),
+          ]
+          for old,new in edits:
+              if old not in s: raise SystemExit("HUD visibility patch target missing: "+old)
+              s=s.replace(old,new,1)
+          # Add numeric durability percentages beneath armor icons, retaining the vanilla-style bar.
+          old='                c.fill(px+2,y+17,px+15,y+19,0xFF333333); c.fill(px+2,y+17,px+2+bar,y+19,color);'
+          new=old+'\n                String pct=remaining+"%"; c.drawTextWithShadow(mc.textRenderer,pct,px+1,y+20,color);'
+          if old not in s: raise SystemExit("Armor durability bar patch target missing")
+          s=s.replace(old,new,1)
+          p.write_text(s)
+          print("Hardened HUD layout persistence, added hide/show controls, and numeric armor durability.")
           PY
       - name: Publish extracted source for direct code inspection
         run: |
