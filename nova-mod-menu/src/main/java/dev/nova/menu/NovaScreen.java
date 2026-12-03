@@ -1,8 +1,8 @@
 package dev.nova.menu;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
@@ -18,13 +18,13 @@ public final class NovaScreen extends Screen {
     private int scroll;
     private boolean searchFocused;
 
-    public NovaScreen() { super(Text.literal("NOVA")); }
+    public NovaScreen() { super(Component.literal("NOVA")); }
 
     @Override
     public boolean shouldPause() { return false; }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx, mouseX, mouseY, delta);
         int w = Math.min(900, width - 36), h = Math.min(560, height - 36);
         int x = (width - w) / 2, y = (height - h) / 2;
