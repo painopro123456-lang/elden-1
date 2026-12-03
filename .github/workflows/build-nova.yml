@@ -69,118 +69,18 @@ jobs:
               s = s.replace(old, new, 1)
           p.write_text(s)
           print("Applied verified API, lifecycle, and menu interaction fixes.")
-          layout = root / "HudLayout.java"
-          layout.write_text("""package dev.nova.menu;
-
-import net.minecraft.client.MinecraftClient;
-import java.io.*;
-import java.nio.file.*;
-import java.util.*;
-
-/** Saved screen-space anchors for the traditional NOVA HUD groups. */
-public final class HudLayout {
-    private static final Map<String,int[]> POS = new HashMap<>();
-    private static Path file;
-    private HudLayout() {}
-    public static void init(Path configDir) {
-        file = configDir.resolve("nova-hud-layout.properties");
-        Properties p = new Properties();
-        if (Files.exists(file)) try (Reader r = Files.newBufferedReader(file)) {
-            p.load(r);
-            for (String id : List.of("INFO","ARMOR","KEYS","EFFECTS","TARGET")) {
-                String v = p.getProperty(id);
-                if (v != null) { String[] a=v.split(","); if(a.length==2) POS.put(id,new int[]{Integer.parseInt(a[0]),Integer.parseInt(a[1])}); }
-            }
-        } catch (Exception ignored) {}
-    }
-    public static int x(String id,int fallback) { return POS.containsKey(id)?POS.get(id)[0]:fallback; }
-    public static int y(String id,int fallback) { return POS.containsKey(id)?POS.get(id)[1]:fallback; }
-    public static void move(String id,int x,int y) { POS.put(id,new int[]{x,y}); save(); }
-    public static void reset() { POS.clear(); save(); }
-    private static void save() {
-        if(file==null)return;
-        Properties p=new Properties();
-        POS.forEach((k,v)->p.setProperty(k,v[0]+","+v[1]));
-        try { Files.createDirectories(file.getParent()); try(Writer w=Files.newBufferedWriter(file)){p.store(w,"NOVA HUD editor positions");} } catch(IOException ignored) {}
-    }
-    public static int defaultX(String id,int w) { return switch(id){case "EFFECTS"->w-6;case "TARGET"->w/2;case "KEYS"->w-82;default->8;}; }
-    public static int defaultY(String id,int h) { return switch(id){case "ARMOR"->h-76;case "KEYS"->h-78;case "TARGET"->h-54;default->6;}; }
-}
-""")
-
-          editor = root / "HudEditorScreen.java"
-          editor.write_text("""package dev.nova.menu;
-
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
-import org.lwjgl.glfw.GLFW;
-import java.util.List;
-
-/** Drag HUD groups on an alignment grid; positions persist between launches. */
-public final class HudEditorScreen extends Screen {
-    private static final int GRID=8;
-    private static final List<String> IDS=List.of("INFO","ARMOR","KEYS","EFFECTS","TARGET");
-    private String dragging;
-    private int dragDx,dragDy;
-    public HudEditorScreen(){super(Text.literal("NOVA HUD EDITOR"));}
-    @Override public boolean shouldPause(){return false;}
-    private int px(String id){return HudLayout.x(id,HudLayout.defaultX(id,width));}
-    private int py(String id){return HudLayout.y(id,HudLayout.defaultY(id,height));}
-    private int left(String id){return id.equals("EFFECTS")?px(id)-150:id.equals("TARGET")?px(id)-62:px(id);}
-    private int top(String id){return py(id);}
-    private int boxW(String id){return id.equals("INFO")?160:id.equals("ARMOR")?104:id.equals("KEYS")?86:id.equals("EFFECTS")?150:124;}
-    private int boxH(String id){return id.equals("INFO")?42:id.equals("ARMOR")?28:id.equals("KEYS")?64:id.equals("EFFECTS")?48:24;}
-    @Override public void render(DrawContext c,int mx,int my,float delta){
-        renderBackground(c,mx,my,delta);
-        for(int gx=0;gx<width;gx+=GRID)c.fill(gx,0,gx+1,height,0x283F6078);
-        for(int gy=0;gy<height;gy+=GRID)c.fill(0,gy,width,gy+1,0x283F6078);
-        c.fill(12,10,Math.min(width-12,390),54,0xE916202B);
-        c.drawText(textRenderer,"NOVA  /  HUD EDITOR",22,19,0xFFF2F7FC,false);
-        c.drawText(textRenderer,"DRAG TO MOVE  •  GRID: 8PX  •  R: RESET  •  ESC: CLOSE",22,36,0xFF9CB0C2,false);
-        for(String id:IDS){
-            int x=left(id),y=top(id),w=boxW(id),h=boxH(id);
-            c.fill(x,y,x+w,y+h,0xB91C2835);
-            c.fill(x,y,x+w,y+2,0xFF8CDBFF);
-            c.drawText(textRenderer,id,x+7,y+8,0xFFF2F7FC,false);
-            c.fill(x+w-7,y+5,x+w-4,y+8,0xFF8CDBFF);
-        }
-        super.render(c,mx,my,delta);
-    }
-    @Override public boolean mouseClicked(double mx,double my,int button){
-        if(button!=0)return super.mouseClicked(mx,my,button);
-        for(String id:IDS){int x=left(id),y=top(id);if(mx>=x&&mx<=x+boxW(id)&&my>=y&&my<=y+boxH(id)){
-            dragging=id;dragDx=(int)mx-px(id);dragDy=(int)my-py(id);return true;
-        }}
-        return true;
-    }
-    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
-        if(dragging!=null&&button==0){
-            int nx=(int)Math.round((mx-dragDx)/(double)GRID)*GRID;
-            int ny=(int)Math.round((my-dragDy)/(double)GRID)*GRID;
-            HudLayout.move(dragging,nx,ny);return true;
-        }
-        return super.mouseDragged(mx,my,button,dx,dy);
-    }
-    @Override public boolean mouseReleased(double mx,double my,int button){
-        if(button==0){dragging=null;return true;}return super.mouseReleased(mx,my,button);
-    }
-    @Override public boolean keyPressed(int key,int scan,int modifiers){
-        if(key==GLFW.GLFW_KEY_R){HudLayout.reset();return true;}
-        if(key==GLFW.GLFW_KEY_ESCAPE){close();return true;}
-        return super.keyPressed(key,scan,modifiers);
-    }
-}
-""")
+          import base64
+          (root / "HudLayout.java").write_bytes(base64.b64decode("cGFja2FnZSBkZXYubm92YS5tZW51OwppbXBvcnQgamF2YS5pby4qO2ltcG9ydCBqYXZhLm5pby5maWxlLio7aW1wb3J0IGphdmEudXRpbC4qOwpwdWJsaWMgZmluYWwgY2xhc3MgSHVkTGF5b3V0IHsKIHByaXZhdGUgc3RhdGljIGZpbmFsIE1hcDxTdHJpbmcsaW50W10+IFBPUz1uZXcgSGFzaE1hcDw+KCk7cHJpdmF0ZSBzdGF0aWMgUGF0aCBmaWxlO3ByaXZhdGUgSHVkTGF5b3V0KCl7fQogcHVibGljIHN0YXRpYyB2b2lkIGluaXQoUGF0aCBkaXIpe2ZpbGU9ZGlyLnJlc29sdmUoIm5vdmEtaHVkLWxheW91dC5wcm9wZXJ0aWVzIik7UHJvcGVydGllcyBwPW5ldyBQcm9wZXJ0aWVzKCk7aWYoRmlsZXMuZXhpc3RzKGZpbGUpKXRyeShSZWFkZXIgcj1GaWxlcy5uZXdCdWZmZXJlZFJlYWRlcihmaWxlKSl7cC5sb2FkKHIpO2ZvcihTdHJpbmcgaWQ6TGlzdC5vZigiSU5GTyIsIkFSTU9SIiwiS0VZUyIsIkVGRkVDVFMiLCJUQVJHRVQiKSl7U3RyaW5nIHY9cC5nZXRQcm9wZXJ0eShpZCk7aWYodiE9bnVsbCl7U3RyaW5nW10gYT12LnNwbGl0KCIsIik7aWYoYS5sZW5ndGg9PTIpUE9TLnB1dChpZCxuZXcgaW50W117SW50ZWdlci5wYXJzZUludChhWzBdKSxJbnRlZ2VyLnBhcnNlSW50KGFbMV0pfSk7fX19Y2F0Y2goRXhjZXB0aW9uIGlnbm9yZWQpe319CiBwdWJsaWMgc3RhdGljIGludCB4KFN0cmluZyBpZCxpbnQgZmFsbGJhY2spe3JldHVybiBQT1MuY29udGFpbnNLZXkoaWQpP1BPUy5nZXQoaWQpWzBdOmZhbGxiYWNrO31wdWJsaWMgc3RhdGljIGludCB5KFN0cmluZyBpZCxpbnQgZmFsbGJhY2spe3JldHVybiBQT1MuY29udGFpbnNLZXkoaWQpP1BPUy5nZXQoaWQpWzFdOmZhbGxiYWNrO30KIHB1YmxpYyBzdGF0aWMgdm9pZCBtb3ZlKFN0cmluZyBpZCxpbnQgeCxpbnQgeSl7UE9TLnB1dChpZCxuZXcgaW50W117eCx5fSk7c2F2ZSgpO31wdWJsaWMgc3RhdGljIHZvaWQgcmVzZXQoKXtQT1MuY2xlYXIoKTtzYXZlKCk7fQogcHJpdmF0ZSBzdGF0aWMgdm9pZCBzYXZlKCl7aWYoZmlsZT09bnVsbClyZXR1cm47UHJvcGVydGllcyBwPW5ldyBQcm9wZXJ0aWVzKCk7UE9TLmZvckVhY2goKGssdiktPnAuc2V0UHJvcGVydHkoayx2WzBdKyIsIit2WzFdKSk7dHJ5e0ZpbGVzLmNyZWF0ZURpcmVjdG9yaWVzKGZpbGUuZ2V0UGFyZW50KCkpO3RyeShXcml0ZXIgdz1GaWxlcy5uZXdCdWZmZXJlZFdyaXRlcihmaWxlKSl7cC5zdG9yZSh3LCJOT1ZBIEhVRCBwb3NpdGlvbnMiKTt9fWNhdGNoKElPRXhjZXB0aW9uIGlnbm9yZWQpe319Cn0="))
+          (root / "HudEditorScreen.java").write_bytes(base64.b64decode("cGFja2FnZSBkZXYubm92YS5tZW51OwppbXBvcnQgbmV0Lm1pbmVjcmFmdC5jbGllbnQuZ3VpLkRyYXdDb250ZXh0O2ltcG9ydCBuZXQubWluZWNyYWZ0LmNsaWVudC5ndWkuc2NyZWVuLlNjcmVlbjtpbXBvcnQgbmV0Lm1pbmVjcmFmdC50ZXh0LlRleHQ7aW1wb3J0IG9yZy5sd2pnbC5nbGZ3LkdMRlc7aW1wb3J0IGphdmEudXRpbC5MaXN0OwpwdWJsaWMgZmluYWwgY2xhc3MgSHVkRWRpdG9yU2NyZWVuIGV4dGVuZHMgU2NyZWVuIHsKIHByaXZhdGUgc3RhdGljIGZpbmFsIGludCBHUklEPTg7cHJpdmF0ZSBzdGF0aWMgZmluYWwgTGlzdDxTdHJpbmc+IElEUz1MaXN0Lm9mKCJJTkZPIiwiQVJNT1IiLCJLRVlTIiwiRUZGRUNUUyIsIlRBUkdFVCIpO3ByaXZhdGUgU3RyaW5nIGRyYWdnaW5nO3ByaXZhdGUgaW50IGR4LGR5OwogcHVibGljIEh1ZEVkaXRvclNjcmVlbigpe3N1cGVyKFRleHQubGl0ZXJhbCgiTk9WQSBIVUQgRURJVE9SIikpO31wdWJsaWMgYm9vbGVhbiBzaG91bGRQYXVzZSgpe3JldHVybiBmYWxzZTt9CiBwcml2YXRlIGludCBweChTdHJpbmcgaWQpe3JldHVybiBIdWRMYXlvdXQueChpZCxzd2l0Y2goaWQpe2Nhc2UgIkVGRkVDVFMiLT53aWR0aC02O2Nhc2UgIlRBUkdFVCItPndpZHRoLzI7Y2FzZSAiS0VZUyItPndpZHRoLTgyO2RlZmF1bHQtPjg7fSk7fQogcHJpdmF0ZSBpbnQgcHkoU3RyaW5nIGlkKXtyZXR1cm4gSHVkTGF5b3V0LnkoaWQsc3dpdGNoKGlkKXtjYXNlICJBUk1PUiItPmhlaWdodC03NjtjYXNlICJLRVlTIi0+aGVpZ2h0LTc4O2Nhc2UgIlRBUkdFVCItPmhlaWdodC01NDtkZWZhdWx0LT42O30pO30KIHByaXZhdGUgaW50IGxlZnQoU3RyaW5nIGlkKXtyZXR1cm4gaWQuZXF1YWxzKCJFRkZFQ1RTIik/cHgoaWQpLTE1MDppZC5lcXVhbHMoIlRBUkdFVCIpP3B4KGlkKS02MjpweChpZCk7fXByaXZhdGUgaW50IGJ3KFN0cmluZyBpZCl7cmV0dXJuIGlkLmVxdWFscygiSU5GTyIpPzE2MDppZC5lcXVhbHMoIkFSTU9SIik/MTA0OmlkLmVxdWFscygiS0VZUyIpPzg2OmlkLmVxdWFscygiRUZGRUNUUyIpPzE1MDoxMjQ7fXByaXZhdGUgaW50IGJoKFN0cmluZyBpZCl7cmV0dXJuIGlkLmVxdWFscygiSU5GTyIpPzQyOmlkLmVxdWFscygiQVJNT1IiKT8yODppZC5lcXVhbHMoIktFWVMiKT82NDppZC5lcXVhbHMoIkVGRkVDVFMiKT80ODoyNDt9CiBwdWJsaWMgdm9pZCByZW5kZXIoRHJhd0NvbnRleHQgYyxpbnQgbXgsaW50IG15LGZsb2F0IGQpe3JlbmRlckJhY2tncm91bmQoYyxteCxteSxkKTtmb3IoaW50IHg9MDt4PHdpZHRoO3grPUdSSUQpYy5maWxsKHgsMCx4KzEsaGVpZ2h0LDB4MjgzRjYwNzgpO2ZvcihpbnQgeT0wO3k8aGVpZ2h0O3krPUdSSUQpYy5maWxsKDAseSx3aWR0aCx5KzEsMHgyODNGNjA3OCk7Yy5maWxsKDEyLDEwLE1hdGgubWluKHdpZHRoLTEyLDM5MCksNTQsMHhFOTE2MjAyQik7Yy5kcmF3VGV4dCh0ZXh0UmVuZGVyZXIsIk5PVkEgLyBIVUQgRURJVE9SIiwyMiwxOSwweEZGRjJGN0ZDLGZhbHNlKTtjLmRyYXdUZXh0KHRleHRSZW5kZXJlciwiRFJBRyBUTyBNT1ZFICB8ICBHUklEIDhQWCAgfCAgUiBSRVNFVCAgfCAgRVNDIENMT1NFIiwyMiwzNiwweEZGOUNCMEMyLGZhbHNlKTtmb3IoU3RyaW5nIGlkOklEUyl7aW50IHg9bGVmdChpZCkseT1weShpZCksdz1idyhpZCksaD1iaChpZCk7Yy5maWxsKHgseSx4K3cseStoLDB4QjkxQzI4MzUpO2MuZmlsbCh4LHkseCt3LHkrMiwweEZGOENEQkZGKTtjLmRyYXdUZXh0KHRleHRSZW5kZXJlcixpZCx4KzcseSs4LDB4RkZGMkY3RkMsZmFsc2UpO31zdXBlci5yZW5kZXIoYyxteCxteSxkKTt9CiBwdWJsaWMgYm9vbGVhbiBtb3VzZUNsaWNrZWQoZG91YmxlIHgsZG91YmxlIHksaW50IGIpe2lmKGIhPTApcmV0dXJuIHN1cGVyLm1vdXNlQ2xpY2tlZCh4LHksYik7Zm9yKFN0cmluZyBpZDpJRFMpe2ludCBsPWxlZnQoaWQpLHQ9cHkoaWQpO2lmKHg+PWwmJng8PWwrYncoaWQpJiZ5Pj10JiZ5PD10K2JoKGlkKSl7ZHJhZ2dpbmc9aWQ7ZHg9KGludCl4LXB4KGlkKTtkeT0oaW50KXktcHkoaWQpO3JldHVybiB0cnVlO319cmV0dXJuIHRydWU7fQogcHVibGljIGJvb2xlYW4gbW91c2VEcmFnZ2VkKGRvdWJsZSB4LGRvdWJsZSB5LGludCBiLGRvdWJsZSBzeCxkb3VibGUgc3kpe2lmKGRyYWdnaW5nIT1udWxsJiZiPT0wKXtIdWRMYXlvdXQubW92ZShkcmFnZ2luZywoaW50KU1hdGgucm91bmQoKHgtZHgpLyhkb3VibGUpR1JJRCkqR1JJRCwoaW50KU1hdGgucm91bmQoKHktZHkpLyhkb3VibGUpR1JJRCkqR1JJRCk7cmV0dXJuIHRydWU7fXJldHVybiBzdXBlci5tb3VzZURyYWdnZWQoeCx5LGIsc3gsc3kpO30KIHB1YmxpYyBib29sZWFuIG1vdXNlUmVsZWFzZWQoZG91YmxlIHgsZG91YmxlIHksaW50IGIpe2lmKGI9PTApe2RyYWdnaW5nPW51bGw7cmV0dXJuIHRydWU7fXJldHVybiBzdXBlci5tb3VzZVJlbGVhc2VkKHgseSxiKTt9CiBwdWJsaWMgYm9vbGVhbiBrZXlQcmVzc2VkKGludCBrLGludCBzLGludCBtKXtpZihrPT1HTEZXLkdMRldfS0VZX1Ipe0h1ZExheW91dC5yZXNldCgpO3JldHVybiB0cnVlO31pZihrPT1HTEZXLkdMRldfS0VZX0VTQ0FQRSl7Y2xvc2UoKTtyZXR1cm4gdHJ1ZTt9cmV0dXJuIHN1cGVyLmtleVByZXNzZWQoayxzLG0pO30KfQ=="))
 
           p = root / "NovaHud.java"
           s = p.read_text()
           edits = [
-              ("int left=6, top=6;", "int left=HudLayout.x(\"INFO\",6), top=HudLayout.y(\"INFO\",6);"),
-              ("drawArmor(ctx,mc,8,screenH-76)", "drawArmor(ctx,mc,HudLayout.x(\"ARMOR\",8),HudLayout.y(\"ARMOR\",screenH-76))"),
-              ("drawKeys(ctx,mc,screenW-82,screenH-78)", "drawKeys(ctx,mc,HudLayout.x(\"KEYS\",screenW-82),HudLayout.y(\"KEYS\",screenH-78))"),
-              ("drawEffects(ctx,mc,screenW-6,8)", "drawEffects(ctx,mc,HudLayout.x(\"EFFECTS\",screenW-6),HudLayout.y(\"EFFECTS\",8))"),
-              ("drawTarget(ctx,mc,screenW/2,screenH-54)", "drawTarget(ctx,mc,HudLayout.x(\"TARGET\",screenW/2),HudLayout.y(\"TARGET\",screenH-54))")
+              ("int left=6, top=6;", 'int left=HudLayout.x("INFO",6), top=HudLayout.y("INFO",6);'),
+              ("drawArmor(ctx,mc,8,screenH-76)", 'drawArmor(ctx,mc,HudLayout.x("ARMOR",8),HudLayout.y("ARMOR",screenH-76))'),
+              ("drawKeys(ctx,mc,screenW-82,screenH-78)", 'drawKeys(ctx,mc,HudLayout.x("KEYS",screenW-82),HudLayout.y("KEYS",screenH-78))'),
+              ("drawEffects(ctx,mc,screenW-6,8)", 'drawEffects(ctx,mc,HudLayout.x("EFFECTS",screenW-6),HudLayout.y("EFFECTS",8))'),
+              ("drawTarget(ctx,mc,screenW/2,screenH-54)", 'drawTarget(ctx,mc,HudLayout.x("TARGET",screenW/2),HudLayout.y("TARGET",screenH-54))')
           ]
           for old,new in edits:
               assert old in s, "HUD anchor patch target missing: "+old
@@ -190,21 +90,21 @@ public final class HudEditorScreen extends Screen {
           p = root / "ModuleRegistry.java"
           s = p.read_text()
           old = 'configPath=MinecraftClient.getInstance().runDirectory.toPath().resolve("config/nova-menu.properties");'
-          new = old + '\\n        HudLayout.init(MinecraftClient.getInstance().runDirectory.toPath().resolve("config"));'
           assert old in s, "Module config initialization target missing"
-          p.write_text(s.replace(old,new,1))
+          s=s.replace(old,old+'\\n        HudLayout.init(MinecraftClient.getInstance().runDirectory.toPath().resolve("config"));',1)
+          p.write_text(s)
 
           p = root / "NovaMenu.java"
           s = p.read_text()
-          s=s.replace('private static KeyBinding openMenu;', 'private static KeyBinding openMenu;\\n    private static KeyBinding openHudEditor;')
-          old = '        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MODULES.restoreClientOptions());'
-          new = '        openHudEditor = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.nova_menu.hud_editor", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, "key.categories.misc"));\\n' + old
-          assert old in s, "NOVA lifecycle hook missing"
-          s=s.replace(old,new,1)
-          old = '            while (openMenu.wasPressed()) {'
-          new = '            while (openHudEditor.wasPressed()) { if (client.currentScreen == null) client.setScreen(new HudEditorScreen()); }\\n' + old
-          assert old in s, "NOVA menu key handler missing"
-          p.write_text(s.replace(old,new,1))
+          assert 'private static KeyBinding openMenu;' in s
+          s=s.replace('private static KeyBinding openMenu;','private static KeyBinding openMenu;\\n    private static KeyBinding openHudEditor;',1)
+          old='        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MODULES.restoreClientOptions());'
+          assert old in s
+          s=s.replace(old,'        openHudEditor = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.nova_menu.hud_editor", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, "key.categories.misc"));\\n'+old,1)
+          old='            while (openMenu.wasPressed()) {'
+          assert old in s
+          s=s.replace(old,'            while (openHudEditor.wasPressed()) { if (client.currentScreen == null) client.setScreen(new HudEditorScreen()); }\\n'+old,1)
+          p.write_text(s)
           print("Added persistent snap-to-grid HUD editor and Right Alt shortcut.")
           PY
       - name: Publish extracted source for direct code inspection
