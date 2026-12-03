@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -53,6 +53,14 @@ jobs:
           p.write_text(s.replace(old, '"key.categories.misc"', 1))
           print("Applied 4 targeted source corrections.")
           PY
+      - name: Publish extracted source for direct code inspection
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c audit/nova-source
+          git add nova-mod-menu
+          git commit -m 'Publish extracted NOVA source for code audit'
+          git push origin audit/nova-source
       - name: Audit extracted source
         run: |
           echo '=== NOVA SOURCE FILES ==='
