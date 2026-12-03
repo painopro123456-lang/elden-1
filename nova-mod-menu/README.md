@@ -12,14 +12,14 @@ A static coverage check is included at `scripts/validate_modules.py`; CI runs it
 
 ## Target
 
-- Minecraft 1.21.4
-- Fabric Loader 0.16.10+
-- Fabric API 0.119.2+1.21.4
-- Java 21
+- Minecraft 26.2 (port in progress)
+- Fabric Loader 0.19.3+
+- Fabric API 0.152.2+26.2
+- Java 25
 
 ## Build
 
-Requires JDK 21 and Gradle 8.x compatible with Fabric Loom 1.9.
+Requires JDK 25 and Gradle 9.5.1 with Fabric Loom 1.17 for the 26.2 port.
 
 ```bash
 gradle build
@@ -27,4 +27,4 @@ gradle build
 
 The JAR is produced in `build/libs/`. GitHub Actions is configured to build the project and upload the JAR artifact on push, pull request, or manual workflow dispatch.
 
-**Build status:** module coverage validation passes locally. The Fabric/Java build has not been compiled in this environment because Gradle is not installed and this environment cannot reach the Gradle distribution host. Run the Gradle build or let GitHub Actions complete before treating this as a tested release.
+**Port status:** the 26.2 branch is being migrated from the previous 1.21.4 APIs and mappings. Do not treat it as a release until the dedicated 26.2 GitHub Actions build succeeds.
