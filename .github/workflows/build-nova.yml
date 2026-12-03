@@ -207,7 +207,6 @@ public final class HudEditorScreen extends Screen {
           p.write_text(s.replace(old,new,1))
           print("Added persistent snap-to-grid HUD editor and Right Alt shortcut.")
           PY
-          PY
       - name: Publish extracted source for direct code inspection
         run: |
           git config user.name 'github-actions[bot]'
