@@ -27,6 +27,11 @@ jobs:
           unzip -q NOVA-Mod-Menu-source.zip
       - name: Validate modules
         run: python3 nova-mod-menu/scripts/validate_modules.py
+      - name: Inspect failing source sections
+        run: |
+          nl -ba nova-mod-menu/src/main/java/dev/nova/menu/ModuleRegistry.java | sed -n '1,90p'
+          nl -ba nova-mod-menu/src/main/java/dev/nova/menu/NovaHud.java | sed -n '108,175p'
+          nl -ba nova-mod-menu/src/main/java/dev/nova/menu/NovaMenu.java | sed -n '1,45p'
       - name: Build Fabric JAR
         working-directory: nova-mod-menu
         run: gradle build --no-daemon
