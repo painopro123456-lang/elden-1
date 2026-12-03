@@ -225,6 +225,11 @@ jobs:
           for old,new in edits:
               if old not in s: raise SystemExit("HUD visibility patch target missing: "+old)
               s=s.replace(old,new,1)
+          # Keep the INFO visibility toggle consistent for all generic readouts too.
+          old='            if(!module.enabled()||module.category()!=ModuleRegistry.Category.HUD&&module.category()!=ModuleRegistry.Category.INFO)continue;'
+          new='            if(!HudLayout.visible("INFO")||!module.enabled()||module.category()!=ModuleRegistry.Category.HUD&&module.category()!=ModuleRegistry.Category.INFO)continue;'
+          if old not in s: raise SystemExit("Generic HUD visibility target missing")
+          s=s.replace(old,new,1)
           # Add numeric durability percentages beneath armor icons, retaining the vanilla-style bar.
           old='                c.fill(px+2,y+17,px+15,y+19,0xFF333333); c.fill(px+2,y+17,px+2+bar,y+19,color);'
           new=old+'\n                String pct=stack.getMaxDamage()>0?Integer.toString(Math.round(100f*remaining/stack.getMaxDamage()))+"%":"∞"; c.drawTextWithShadow(mc.textRenderer,pct,px+1,y+20,color);'
