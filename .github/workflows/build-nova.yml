@@ -238,15 +238,15 @@ jobs:
           # Correct readouts and warnings that were previously inaccurate or overlapping.
           old='import net.minecraft.item.ItemStack;'
           if old not in s: raise SystemExit("ItemStack import missing")
-          s=s.replace(old,old+'\\nimport net.minecraft.item.Items;',1)
+          s=s.replace(old,old+'\nimport net.minecraft.item.Items;',1)
           old='    private static final long SESSION_STARTED_AT = System.currentTimeMillis();'
           if old not in s: raise SystemExit("session timer field missing")
-          s=s.replace(old,old+'\\n    private static int warningRow;',1)
+          s=s.replace(old,old+'\n    private static int warningRow;',1)
           old='        MinecraftClient mc=MinecraftClient.getInstance();'
           if old not in s: raise SystemExit("render entry missing")
-          s=s.replace(old,old+'\\n        warningRow=0;',1)
+          s=s.replace(old,old+'\n        warningRow=0;',1)
           old='        if(warning("Totem Warning",mc.player.getOffHandStack().isEmpty()))warningText(ctx,mc,"OFFHAND EMPTY",0xFFFFB86B);'
-          new='        if(warning("Totem Warning",!mc.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)))warningText(ctx,mc,"NO TOTEM IN OFFHAND",0xFFFFB86B);\\n        if(warning("Empty Offhand Warning",mc.player.getOffHandStack().isEmpty()))warningText(ctx,mc,"OFFHAND EMPTY",0xFFFFB86B);'
+          new='        if(warning("Totem Warning",!mc.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)))warningText(ctx,mc,"NO TOTEM IN OFFHAND",0xFFFFB86B);\n        if(warning("Empty Offhand Warning",mc.player.getOffHandStack().isEmpty()))warningText(ctx,mc,"OFFHAND EMPTY",0xFFFFB86B);'
           if old not in s: raise SystemExit("Totem warning target missing")
           s=s.replace(old,new,1)
           old='private static void warningText(DrawContext c,MinecraftClient mc,String s,int color){int w=mc.getWindow().getScaledWidth();c.drawCenteredTextWithShadow(mc.textRenderer,s,w/2,18,color);}'
