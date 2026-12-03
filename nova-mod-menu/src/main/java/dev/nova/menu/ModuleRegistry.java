@@ -1,6 +1,6 @@
 package dev.nova.menu;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
@@ -79,8 +79,8 @@ public final class ModuleRegistry {
         addMany(Category.VISUAL,"Fullbright","No View Bob","Wide FOV","Biome Coordinates","Player Rotation","World Height Readout","Armor Piece Count","Held Item Name","Offhand Item Name","Current Dimension Name","Player Position Readout","Current Velocity Readout","Current Weather Readout");
         addMany(Category.MOVEMENT,"Auto Sprint","Sprint Indicator","Movement Indicator","Jump Indicator","Sneak Indicator","Water Movement Indicator","Fall Warning","Low Health Warning","Low Hunger Warning","Low Air Warning");
         addMany(Category.UTILITY,"Auto Tool Hint","Durability Warning","Totem Warning","Empty Offhand Warning","Low Food Warning","Effect Expiry Warning","Night Warning","Weather Warning","Void Warning","Target Information");
-        configPath=MinecraftClient.getInstance().runDirectory.toPath().resolve("config/nova-menu.properties");
-        HudLayout.init(MinecraftClient.getInstance().runDirectory.toPath().resolve("config"));
+        configPath=Minecraft.getInstance().runDirectory.toPath().resolve("config/nova-menu.properties");
+        HudLayout.init(Minecraft.getInstance().runDirectory.toPath().resolve("config"));
         load(); applyAllSettings();
     }
 
@@ -89,7 +89,7 @@ public final class ModuleRegistry {
         for(Module m:modules) if(m.enabled) applySetting(m.name,true);
     }
     private void applySetting(String name,boolean on){
-        MinecraftClient mc=MinecraftClient.getInstance(); if(mc.options==null)return;
+        Minecraft mc=Minecraft.getInstance(); if(mc.options==null)return;
         if(name.equals("Fullbright")){
             if(on){if(previousGamma<0)previousGamma=mc.options.getGamma().getValue();mc.options.getGamma().setValue(16.0);}
             else if(previousGamma>=0){mc.options.getGamma().setValue(previousGamma);previousGamma=-1;}
@@ -102,7 +102,7 @@ public final class ModuleRegistry {
         }
     }
 
-    public void tick(MinecraftClient client){
+    public void tick(Minecraft client){
         if(client.player==null||client.options==null)return;
         if(enabled("Auto Sprint") && client.currentScreen==null && !client.player.isSneaking()) {
             boolean moving=client.options.forwardKey.isPressed();
@@ -113,7 +113,7 @@ public final class ModuleRegistry {
 
     /** Restore client options changed by NOVA when the menu is shut down. */
     public void restoreClientOptions(){
-        MinecraftClient mc=MinecraftClient.getInstance();
+        Minecraft mc=Minecraft.getInstance();
         if(mc.options==null)return;
         if(previousGamma>=0){mc.options.getGamma().setValue(previousGamma);previousGamma=-1;}
         if(enabled("No View Bob"))mc.options.getBobView().setValue(previousBob);
