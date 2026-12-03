@@ -235,6 +235,41 @@ jobs:
           new=old+'\n                String pct=stack.getMaxDamage()>0?Integer.toString(Math.round(100f*remaining/stack.getMaxDamage()))+"%":"∞"; c.drawTextWithShadow(mc.textRenderer,pct,px+1,y+20,color);'
           if old not in s: raise SystemExit("Armor durability bar patch target missing")
           s=s.replace(old,new,1)
+          # Correct readouts and warnings that were previously inaccurate or overlapping.
+          old='import net.minecraft.item.ItemStack;'
+          if old not in s: raise SystemExit("ItemStack import missing")
+          s=s.replace(old,old+'\\nimport net.minecraft.item.Items;',1)
+          old='    private static final long SESSION_STARTED_AT = System.currentTimeMillis();'
+          if old not in s: raise SystemExit("session timer field missing")
+          s=s.replace(old,old+'\\n    private static int warningRow;',1)
+          old='        MinecraftClient mc=MinecraftClient.getInstance();'
+          if old not in s: raise SystemExit("render entry missing")
+          s=s.replace(old,old+'\\n        warningRow=0;',1)
+          old='        if(warning("Totem Warning",mc.player.getOffHandStack().isEmpty()))warningText(ctx,mc,"OFFHAND EMPTY",0xFFFFB86B);'
+          new='        if(warning("Totem Warning",!mc.player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)))warningText(ctx,mc,"NO TOTEM IN OFFHAND",0xFFFFB86B);\\n        if(warning("Empty Offhand Warning",mc.player.getOffHandStack().isEmpty()))warningText(ctx,mc,"OFFHAND EMPTY",0xFFFFB86B);'
+          if old not in s: raise SystemExit("Totem warning target missing")
+          s=s.replace(old,new,1)
+          old='private static void warningText(DrawContext c,MinecraftClient mc,String s,int color){int w=mc.getWindow().getScaledWidth();c.drawCenteredTextWithShadow(mc.textRenderer,s,w/2,18,color);}'
+          new='private static void warningText(DrawContext c,MinecraftClient mc,String s,int color){int w=mc.getWindow().getScaledWidth();c.drawCenteredTextWithShadow(mc.textRenderer,s,w/2,18+warningRow++*12,color);}'
+          if old not in s: raise SystemExit("warning renderer target missing")
+          s=s.replace(old,new,1)
+          replacements = [
+              ('case "Chunk Coordinates":case "Current Chunk":case "Chunk X":return Integer.toString(pos.getX()>>4)+", "+(pos.getZ()>>4);',
+               'case "Chunk Coordinates":case "Current Chunk":return (pos.getX()>>4)+", "+(pos.getZ()>>4);case "Chunk X":return Integer.toString(pos.getX()>>4);'),
+              ('case "Horizontal Velocity":return fmt(Math.sqrt(v.x*v.x+v.z*v.z));',
+               'case "Horizontal Velocity":return fmt(Math.sqrt(v.x*v.x+v.z*v.z)*20)+" m/s";'),
+              ('case "Vertical Velocity":return fmt(v.y);',
+               'case "Vertical Velocity":return fmt(v.y*20)+" m/s";'),
+              ('case "Time Until Sunrise":return Long.toString(Math.floorMod(18000-mc.world.getTimeOfDay(),24000));',
+               'case "Time Until Sunrise":return Long.toString(Math.floorMod(24000-mc.world.getTimeOfDay(),24000));'),
+              ('case "Effect Expiry Warning":return p.getStatusEffects().isEmpty()?"NONE":"ACTIVE EFFECTS";',
+               'case "Effect Expiry Warning":return p.getStatusEffects().isEmpty()?"NONE":(p.getStatusEffects().stream().mapToInt(e->e.getDuration()).min().orElse(Integer.MAX_VALUE)<=200?"EXPIRING SOON":"OK");'),
+              ('case "Active Effect Time":return p.getStatusEffects().isEmpty()?"NONE":p.getStatusEffects().iterator().next().getDuration()+" TICKS";',
+               'case "Active Effect Time":return p.getStatusEffects().isEmpty()?"NONE":p.getStatusEffects().stream().mapToInt(e->e.getDuration()).min().orElse(0)+" TICKS";')
+          ]
+          for old,new in replacements:
+              if old not in s: raise SystemExit("Readout correction target missing: "+old)
+              s=s.replace(old,new,1)
           p.write_text(s)
           print("Hardened HUD layout persistence, added hide/show controls, and numeric armor durability.")
           PY
