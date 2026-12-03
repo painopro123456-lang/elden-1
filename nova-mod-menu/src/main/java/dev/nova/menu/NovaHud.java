@@ -1,11 +1,11 @@
 package dev.nova.menu;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.util.Mth;
 import java.util.*;
 
 /** Lightweight, live client overlays. Each HUD/info module reads actual local game state. */
@@ -13,8 +13,8 @@ public final class NovaHud {
     private static final long SESSION_STARTED_AT = System.currentTimeMillis();
     private static int warningRow;
     private NovaHud(){}
-    public static void render(DrawContext ctx){
-        MinecraftClient mc=MinecraftClient.getInstance();
+    public static void render(GuiGraphics ctx){
+        Minecraft mc=Minecraft.getInstance();
         warningRow=0;
         if(mc.player==null||mc.world==null||mc.options.hudHidden)return;
         int screenW=mc.getWindow().getScaledWidth();
@@ -54,8 +54,8 @@ public final class NovaHud {
         if(warning("Empty Offhand Warning",mc.player.getOffHandStack().isEmpty()))warningText(ctx,mc,"OFFHAND EMPTY",0xFFFFB86B);
     }
     private static boolean isDedicated(String n){return n.equals("FPS")||n.equals("Current FPS")||n.equals("Coordinates")||n.equals("Block Coordinates")||n.equals("Current Coordinates")||n.equals("Direction")||n.equals("Current Direction")||n.equals("Armor Status")||n.equals("Armor Total")||n.equals("Keystrokes")||n.equals("Potion Effects")||n.equals("Target Information")||n.equals("Current Target");}
-    private static void plain(DrawContext c,MinecraftClient mc,String text,int x,int y,int color){c.drawTextWithShadow(mc.textRenderer,text,x,y,color);}
-    private static void drawArmor(DrawContext c,MinecraftClient mc,int x,int y){
+    private static void plain(GuiGraphics c,Minecraft mc,String text,int x,int y,int color){c.drawTextWithShadow(mc.textRenderer,text,x,y,color);}
+    private static void drawArmor(GuiGraphics c,Minecraft mc,int x,int y){
         EquipmentSlot[] slots={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
         for(int i=0;i<slots.length;i++){
             ItemStack stack=mc.player.getEquippedStack(slots[i]); int px=x+i*22;
@@ -67,26 +67,26 @@ public final class NovaHud {
             }} else {c.fill(px+3,y+4,px+15,y+16,0x66555555);}
         }
     }
-    private static void drawEffects(DrawContext c,MinecraftClient mc,int right,int y){
+    private static void drawEffects(GuiGraphics c,Minecraft mc,int right,int y){
         int row=0; for(var effect:mc.player.getStatusEffects()){
             String name=effect.getEffectType().value().getName().getString();
             String duration=net.minecraft.entity.effect.StatusEffectUtil.getDurationText(effect,1,mc.world.getTickManager().getTickRate()).getString();
             String line=name+" "+duration; plain(c,mc,line,right-mc.textRenderer.getWidth(line),y+row*11,0xFFFFFFFF); row++;
         }
     }
-    private static void drawTarget(DrawContext c,MinecraftClient mc,int center,int y){
+    private static void drawTarget(GuiGraphics c,Minecraft mc,int center,int y){
         String target="";
         if(mc.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit)target=hit.getEntity().getName().getString();
         else if(mc.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit)target=mc.world.getBlockState(hit.getBlockPos()).getBlock().getName().getString();
         if(!target.isEmpty())c.drawCenteredTextWithShadow(mc.textRenderer,target,center,y,0xFFFFFFFF);
     }
     private static boolean warning(String n,boolean condition){return NovaMenu.MODULES.enabled(n)&&condition;}
-    private static void warningText(DrawContext c,MinecraftClient mc,String s,int color){int w=mc.getWindow().getScaledWidth();c.drawCenteredTextWithShadow(mc.textRenderer,s,w/2,18+warningRow++*12,color);}
+    private static void warningText(GuiGraphics c,Minecraft mc,String s,int color){int w=mc.getWindow().getScaledWidth();c.drawCenteredTextWithShadow(mc.textRenderer,s,w/2,18+warningRow++*12,color);}
     private static boolean lowDurability(ItemStack... stacks){for(ItemStack s:stacks)if(!s.isEmpty()&&s.isDamageable()&&s.getMaxDamage()-s.getDamage()<=s.getMaxDamage()*0.15)return true;return false;}
-    private static void drawKeys(DrawContext c,MinecraftClient mc,int x,int y){key(c,mc,"W",mc.options.forwardKey.isPressed(),x+24,y);key(c,mc,"A",mc.options.leftKey.isPressed(),x,y+20);key(c,mc,"S",mc.options.backKey.isPressed(),x+24,y+20);key(c,mc,"D",mc.options.rightKey.isPressed(),x+48,y+20);key(c,mc,"JUMP",mc.options.jumpKey.isPressed(),x,y+40);}
-    private static void key(DrawContext c,MinecraftClient mc,String s,boolean down,int x,int y){int w=s.length()>1?48:22;c.fill(x,y,x+w,y+18,down?0xFF347C9B:0xC91B2733);c.drawCenteredTextWithShadow(mc.textRenderer,s,x+w/2,y+5,0xFFF4F8FC);}
+    private static void drawKeys(GuiGraphics c,Minecraft mc,int x,int y){key(c,mc,"W",mc.options.forwardKey.isPressed(),x+24,y);key(c,mc,"A",mc.options.leftKey.isPressed(),x,y+20);key(c,mc,"S",mc.options.backKey.isPressed(),x+24,y+20);key(c,mc,"D",mc.options.rightKey.isPressed(),x+48,y+20);key(c,mc,"JUMP",mc.options.jumpKey.isPressed(),x,y+40);}
+    private static void key(GuiGraphics c,Minecraft mc,String s,boolean down,int x,int y){int w=s.length()>1?48:22;c.fill(x,y,x+w,y+18,down?0xFF347C9B:0xC91B2733);c.drawCenteredTextWithShadow(mc.textRenderer,s,x+w/2,y+5,0xFFF4F8FC);}
 
-    private static String valueFor(String n,MinecraftClient mc){
+    private static String valueFor(String n,Minecraft mc){
         var p=mc.player;var pos=p.getBlockPos();var v=p.getVelocity();var hunger=p.getHungerManager();
         int armor=0;for(ItemStack s:p.getArmorItems())if(!s.isEmpty())armor++;
         int damageable=0;for(ItemStack s:p.getArmorItems())if(!s.isEmpty()&&s.isDamageable())damageable++;
@@ -177,7 +177,7 @@ public final class NovaHud {
     private static String item(ItemStack s){return s.isEmpty()?"EMPTY":s.getName().getString();}
     private static String fmt(double d){return String.format(Locale.ROOT,"%.2f",d);}
     private static String yes(boolean b){return b?"YES":"NO";}
-    private static String direction(float yaw){String[] d={"SOUTH","WEST","NORTH","EAST"};return d[MathHelper.floor(yaw/90.0F+0.5F)&3];}
+    private static String direction(float yaw){String[] d={"SOUTH","WEST","NORTH","EAST"};return d[Mth.floor(yaw/90.0F+0.5F)&3];}
     private static String formatTicks(long t){long sec=t/20;return String.format(Locale.ROOT,"%02d:%02d:%02d",sec/3600,(sec/60)%60,sec%60);}
     private static String formatMillis(long millis){long sec=Math.max(0,millis/1000);return String.format(Locale.ROOT,"%02d:%02d:%02d",sec/3600,(sec/60)%60,sec%60);}
 }
