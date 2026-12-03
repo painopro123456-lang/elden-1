@@ -41,9 +41,9 @@ jobs:
           s = p.read_text()
           assert "p.isFallFlying()" in s, "Expected obsolete flying API call not found"
           s = s.replace("p.isFallFlying()", "p.isGliding()", 1)
-          duplicate = 'case "Target Information":return mc.crosshairTarget==null?"NONE":mc.crosshairTarget.getType().name();'
-          assert s.count(duplicate) == 1, "Expected duplicate Target Information branch not found exactly once"
-          s = s.replace(duplicate, "", 1)
+          duplicate = 'case "Current Target":case "Target Information":'
+          assert s.count(duplicate) == 1, "Expected combined Current Target/Target Information branch not found exactly once"
+          s = s.replace(duplicate, 'case "Current Target":', 1)
           p.write_text(s)
 
           p = root / "NovaMenu.java"
