@@ -69,6 +69,144 @@ jobs:
               s = s.replace(old, new, 1)
           p.write_text(s)
           print("Applied verified API, lifecycle, and menu interaction fixes.")
+          layout = root / "HudLayout.java"
+          layout.write_text("""package dev.nova.menu;
+
+import net.minecraft.client.MinecraftClient;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+/** Saved screen-space anchors for the traditional NOVA HUD groups. */
+public final class HudLayout {
+    private static final Map<String,int[]> POS = new HashMap<>();
+    private static Path file;
+    private HudLayout() {}
+    public static void init(Path configDir) {
+        file = configDir.resolve("nova-hud-layout.properties");
+        Properties p = new Properties();
+        if (Files.exists(file)) try (Reader r = Files.newBufferedReader(file)) {
+            p.load(r);
+            for (String id : List.of("INFO","ARMOR","KEYS","EFFECTS","TARGET")) {
+                String v = p.getProperty(id);
+                if (v != null) { String[] a=v.split(","); if(a.length==2) POS.put(id,new int[]{Integer.parseInt(a[0]),Integer.parseInt(a[1])}); }
+            }
+        } catch (Exception ignored) {}
+    }
+    public static int x(String id,int fallback) { return POS.containsKey(id)?POS.get(id)[0]:fallback; }
+    public static int y(String id,int fallback) { return POS.containsKey(id)?POS.get(id)[1]:fallback; }
+    public static void move(String id,int x,int y) { POS.put(id,new int[]{x,y}); save(); }
+    public static void reset() { POS.clear(); save(); }
+    private static void save() {
+        if(file==null)return;
+        Properties p=new Properties();
+        POS.forEach((k,v)->p.setProperty(k,v[0]+","+v[1]));
+        try { Files.createDirectories(file.getParent()); try(Writer w=Files.newBufferedWriter(file)){p.store(w,"NOVA HUD editor positions");} } catch(IOException ignored) {}
+    }
+    public static int defaultX(String id,int w) { return switch(id){case "EFFECTS"->w-6;case "TARGET"->w/2;case "KEYS"->w-82;default->8;}; }
+    public static int defaultY(String id,int h) { return switch(id){case "ARMOR"->h-76;case "KEYS"->h-78;case "TARGET"->h-54;default->6;}; }
+}
+""")
+
+          editor = root / "HudEditorScreen.java"
+          editor.write_text("""package dev.nova.menu;
+
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+import java.util.List;
+
+/** Drag HUD groups on an alignment grid; positions persist between launches. */
+public final class HudEditorScreen extends Screen {
+    private static final int GRID=8;
+    private static final List<String> IDS=List.of("INFO","ARMOR","KEYS","EFFECTS","TARGET");
+    private String dragging;
+    private int dragDx,dragDy;
+    public HudEditorScreen(){super(Text.literal("NOVA HUD EDITOR"));}
+    @Override public boolean shouldPause(){return false;}
+    private int px(String id){return HudLayout.x(id,HudLayout.defaultX(id,width));}
+    private int py(String id){return HudLayout.y(id,HudLayout.defaultY(id,height));}
+    private int left(String id){return id.equals("EFFECTS")?px(id)-150:id.equals("TARGET")?px(id)-62:px(id);}
+    private int top(String id){return py(id);}
+    private int boxW(String id){return id.equals("INFO")?160:id.equals("ARMOR")?104:id.equals("KEYS")?86:id.equals("EFFECTS")?150:124;}
+    private int boxH(String id){return id.equals("INFO")?42:id.equals("ARMOR")?28:id.equals("KEYS")?64:id.equals("EFFECTS")?48:24;}
+    @Override public void render(DrawContext c,int mx,int my,float delta){
+        renderBackground(c,mx,my,delta);
+        for(int gx=0;gx<width;gx+=GRID)c.fill(gx,0,gx+1,height,0x283F6078);
+        for(int gy=0;gy<height;gy+=GRID)c.fill(0,gy,width,gy+1,0x283F6078);
+        c.fill(12,10,Math.min(width-12,390),54,0xE916202B);
+        c.drawText(textRenderer,"NOVA  /  HUD EDITOR",22,19,0xFFF2F7FC,false);
+        c.drawText(textRenderer,"DRAG TO MOVE  •  GRID: 8PX  •  R: RESET  •  ESC: CLOSE",22,36,0xFF9CB0C2,false);
+        for(String id:IDS){
+            int x=left(id),y=top(id),w=boxW(id),h=boxH(id);
+            c.fill(x,y,x+w,y+h,0xB91C2835);
+            c.fill(x,y,x+w,y+2,0xFF8CDBFF);
+            c.drawText(textRenderer,id,x+7,y+8,0xFFF2F7FC,false);
+            c.fill(x+w-7,y+5,x+w-4,y+8,0xFF8CDBFF);
+        }
+        super.render(c,mx,my,delta);
+    }
+    @Override public boolean mouseClicked(double mx,double my,int button){
+        if(button!=0)return super.mouseClicked(mx,my,button);
+        for(String id:IDS){int x=left(id),y=top(id);if(mx>=x&&mx<=x+boxW(id)&&my>=y&&my<=y+boxH(id)){
+            dragging=id;dragDx=(int)mx-px(id);dragDy=(int)my-py(id);return true;
+        }}
+        return true;
+    }
+    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
+        if(dragging!=null&&button==0){
+            int nx=(int)Math.round((mx-dragDx)/(double)GRID)*GRID;
+            int ny=(int)Math.round((my-dragDy)/(double)GRID)*GRID;
+            HudLayout.move(dragging,nx,ny);return true;
+        }
+        return super.mouseDragged(mx,my,button,dx,dy);
+    }
+    @Override public boolean mouseReleased(double mx,double my,int button){
+        if(button==0){dragging=null;return true;}return super.mouseReleased(mx,my,button);
+    }
+    @Override public boolean keyPressed(int key,int scan,int modifiers){
+        if(key==GLFW.GLFW_KEY_R){HudLayout.reset();return true;}
+        if(key==GLFW.GLFW_KEY_ESCAPE){close();return true;}
+        return super.keyPressed(key,scan,modifiers);
+    }
+}
+""")
+
+          p = root / "NovaHud.java"
+          s = p.read_text()
+          edits = [
+              ("int left=6, top=6;", "int left=HudLayout.x(\"INFO\",6), top=HudLayout.y(\"INFO\",6);"),
+              ("drawArmor(ctx,mc,8,screenH-76)", "drawArmor(ctx,mc,HudLayout.x(\"ARMOR\",8),HudLayout.y(\"ARMOR\",screenH-76))"),
+              ("drawKeys(ctx,mc,screenW-82,screenH-78)", "drawKeys(ctx,mc,HudLayout.x(\"KEYS\",screenW-82),HudLayout.y(\"KEYS\",screenH-78))"),
+              ("drawEffects(ctx,mc,screenW-6,8)", "drawEffects(ctx,mc,HudLayout.x(\"EFFECTS\",screenW-6),HudLayout.y(\"EFFECTS\",8))"),
+              ("drawTarget(ctx,mc,screenW/2,screenH-54)", "drawTarget(ctx,mc,HudLayout.x(\"TARGET\",screenW/2),HudLayout.y(\"TARGET\",screenH-54))")
+          ]
+          for old,new in edits:
+              assert old in s, "HUD anchor patch target missing: "+old
+              s=s.replace(old,new,1)
+          p.write_text(s)
+
+          p = root / "ModuleRegistry.java"
+          s = p.read_text()
+          old = 'configPath=MinecraftClient.getInstance().runDirectory.toPath().resolve("config/nova-menu.properties");'
+          new = old + '\\n        HudLayout.init(MinecraftClient.getInstance().runDirectory.toPath().resolve("config"));'
+          assert old in s, "Module config initialization target missing"
+          p.write_text(s.replace(old,new,1))
+
+          p = root / "NovaMenu.java"
+          s = p.read_text()
+          s=s.replace('private static KeyBinding openMenu;', 'private static KeyBinding openMenu;\\n    private static KeyBinding openHudEditor;')
+          old = '        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MODULES.restoreClientOptions());'
+          new = '        openHudEditor = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.nova_menu.hud_editor", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, "key.categories.misc"));\\n' + old
+          assert old in s, "NOVA lifecycle hook missing"
+          s=s.replace(old,new,1)
+          old = '            while (openMenu.wasPressed()) {'
+          new = '            while (openHudEditor.wasPressed()) { if (client.currentScreen == null) client.setScreen(new HudEditorScreen()); }\\n' + old
+          assert old in s, "NOVA menu key handler missing"
+          p.write_text(s.replace(old,new,1))
+          print("Added persistent snap-to-grid HUD editor and Right Alt shortcut.")
+          PY
           PY
       - name: Publish extracted source for direct code inspection
         run: |
