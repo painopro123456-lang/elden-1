@@ -25,13 +25,36 @@ jobs:
         run: |
           xz -dc NOVA-Mod-Menu-source.zip.xz > NOVA-Mod-Menu-source.zip
           unzip -q NOVA-Mod-Menu-source.zip
+      - name: Apply verified Minecraft API and Java fixes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("nova-mod-menu/src/main/java/dev/nova/menu")
+          p = root / "ModuleRegistry.java"
+          s = p.read_text()
+          old = "if(enabled==value)return; enabled=value; applySetting(name,value); save();"
+          new = "if(enabled==value)return; enabled=value; ModuleRegistry.INSTANCE.applySetting(name,value); ModuleRegistry.INSTANCE.save();"
+          assert old in s, "ModuleRegistry setter source changed; refusing unsafe patch"
+          p.write_text(s.replace(old, new, 1))
+
+          p = root / "NovaHud.java"
+          s = p.read_text()
+          assert "p.isFallFlying()" in s, "Expected obsolete flying API call not found"
+          s = s.replace("p.isFallFlying()", "p.isGliding()", 1)
+          duplicate = 'case "Target Information":return mc.crosshairTarget==null?"NONE":mc.crosshairTarget.getType().name();'
+          assert s.count(duplicate) == 1, "Expected duplicate Target Information branch not found exactly once"
+          s = s.replace(duplicate, "", 1)
+          p.write_text(s)
+
+          p = root / "NovaMenu.java"
+          s = p.read_text()
+          old = "KeyBinding.Category.MISC"
+          assert old in s, "Expected unsupported KeyBinding category not found"
+          p.write_text(s.replace(old, '"key.categories.misc"', 1))
+          print("Applied 4 targeted source corrections.")
+          PY
       - name: Validate modules
         run: python3 nova-mod-menu/scripts/validate_modules.py
-      - name: Inspect failing source sections
-        run: |
-          nl -ba nova-mod-menu/src/main/java/dev/nova/menu/ModuleRegistry.java | sed -n '1,90p'
-          nl -ba nova-mod-menu/src/main/java/dev/nova/menu/NovaHud.java | sed -n '108,175p'
-          nl -ba nova-mod-menu/src/main/java/dev/nova/menu/NovaMenu.java | sed -n '1,45p'
       - name: Build Fabric JAR
         working-directory: nova-mod-menu
         run: gradle build --no-daemon
