@@ -53,6 +53,15 @@ jobs:
           p.write_text(s.replace(old, '"key.categories.misc"', 1))
           print("Applied 4 targeted source corrections.")
           PY
+      - name: Audit extracted source
+        run: |
+          echo '=== NOVA SOURCE FILES ==='
+          find nova-mod-menu/src/main/java -type f -name '*.java' -print | sort
+          echo '=== NOVA JAVA SOURCE ==='
+          while IFS= read -r file; do
+            echo "===== SOURCE: $file ====="
+            cat "$file"
+          done < <(find nova-mod-menu/src/main/java -type f -name '*.java' | sort)
       - name: Validate modules
         run: python3 nova-mod-menu/scripts/validate_modules.py
       - name: Build Fabric JAR
