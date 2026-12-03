@@ -51,7 +51,24 @@ jobs:
           old = "KeyBinding.Category.MISC"
           assert old in s, "Expected unsupported KeyBinding category not found"
           p.write_text(s.replace(old, '"key.categories.misc"', 1))
-          print("Applied 4 targeted source corrections.")
+
+          p = root / "NovaScreen.java"
+          s = p.read_text()
+          replacements = [
+              ("if (cy > sideY + 34 && cy < y + h - 34) {",
+               "if (cy >= sideY + 48 && cy + 54 <= y + h - 48) {"),
+              ("    public boolean mouseClicked(double mouseX, double mouseY, int button) {\n        int w =",
+               "    public boolean mouseClicked(double mouseX, double mouseY, int button) {\n        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);\n        int w ="),
+              ("            if (mouseX >= contentX && mouseX <= contentX + contentW &&\n                mouseY >= cy && mouseY <= cy + 54) { module.toggle(); return true; }",
+               "            if (cy >= sideY + 48 && cy + 54 <= y + h - 48 &&\n                mouseX >= contentX && mouseX <= contentX + contentW &&\n                mouseY >= cy && mouseY <= cy + 54) { module.toggle(); return true; }"),
+              ("        long count = NovaMenu.MODULES.all().stream().filter(m -> m.category() == selected && m.name().toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))).count();\n        int maxScroll = Math.max(0, (int)count * 62 - (Math.min(560, height - 36) - 170));\n        scroll = Math.max(0, Math.min(maxScroll, scroll - (int)(verticalAmount * 28)));\n        return true;",
+               "        int w = Math.min(900, width - 36), h = Math.min(560, height - 36);\n        int x = (width - w) / 2, y = (height - h) / 2;\n        int contentX = x + 190, contentW = w - 208;\n        int top = y + 126, bottom = y + h - 48;\n        if (mouseX < contentX || mouseX > contentX + contentW || mouseY < top || mouseY > bottom) return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);\n        long count = NovaMenu.MODULES.all().stream().filter(m -> m.category() == selected && m.name().toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))).count();\n        int maxScroll = Math.max(0, (int)count * 62 - (bottom - top));\n        scroll = Math.max(0, Math.min(maxScroll, scroll - (int)Math.round(verticalAmount * 28)));\n        return true;")
+          ]
+          for old, new in replacements:
+              assert old in s, "NOVA screen patch target not found: " + old[:80]
+              s = s.replace(old, new, 1)
+          p.write_text(s)
+          print("Applied verified API, lifecycle, and menu interaction fixes.")
           PY
       - name: Publish extracted source for direct code inspection
         run: |
@@ -60,7 +77,7 @@ jobs:
           git switch -c audit/nova-source
           git add nova-mod-menu
           git commit -m 'Publish extracted NOVA source for code audit'
-          git push origin audit/nova-source
+          git push origin audit/nova-source --force
       - name: Audit extracted source
         run: |
           echo '=== NOVA SOURCE FILES ==='
