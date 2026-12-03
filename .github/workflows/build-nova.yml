@@ -91,19 +91,19 @@ jobs:
           s = p.read_text()
           old = 'configPath=MinecraftClient.getInstance().runDirectory.toPath().resolve("config/nova-menu.properties");'
           assert old in s, "Module config initialization target missing"
-          s=s.replace(old,old+'\\n        HudLayout.init(MinecraftClient.getInstance().runDirectory.toPath().resolve("config"));',1)
+          s=s.replace(old,old+'\n        HudLayout.init(MinecraftClient.getInstance().runDirectory.toPath().resolve("config"));',1)
           p.write_text(s)
 
           p = root / "NovaMenu.java"
           s = p.read_text()
           assert 'private static KeyBinding openMenu;' in s
-          s=s.replace('private static KeyBinding openMenu;','private static KeyBinding openMenu;\\n    private static KeyBinding openHudEditor;',1)
+          s=s.replace('private static KeyBinding openMenu;','private static KeyBinding openMenu;\n    private static KeyBinding openHudEditor;',1)
           old='        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MODULES.restoreClientOptions());'
           assert old in s
-          s=s.replace(old,'        openHudEditor = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.nova_menu.hud_editor", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, "key.categories.misc"));\\n'+old,1)
+          s=s.replace(old,'        openHudEditor = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.nova_menu.hud_editor", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, "key.categories.misc"));\n'+old,1)
           old='            while (openMenu.wasPressed()) {'
           assert old in s
-          s=s.replace(old,'            while (openHudEditor.wasPressed()) { if (client.currentScreen == null) client.setScreen(new HudEditorScreen()); }\\n'+old,1)
+          s=s.replace(old,'            while (openHudEditor.wasPressed()) { if (client.currentScreen == null) client.setScreen(new HudEditorScreen()); }\n'+old,1)
           p.write_text(s)
           print("Added persistent snap-to-grid HUD editor and Right Alt shortcut.")
           PY
