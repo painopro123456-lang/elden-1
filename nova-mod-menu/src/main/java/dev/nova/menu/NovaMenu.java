@@ -1,7 +1,7 @@
 package dev.nova.menu;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;\nimport net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
@@ -32,6 +32,6 @@ public final class NovaMenu implements ClientModInitializer {
                 else if (client.gui.screen() instanceof NovaScreen) client.gui.setScreen(null);
             }
         });
-        NovaHud.register();
+        NovaHud.register();\n        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MODULES.restoreClientOptions());
     }
 }
