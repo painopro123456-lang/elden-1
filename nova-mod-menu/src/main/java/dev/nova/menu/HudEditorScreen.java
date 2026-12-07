@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public final class HudEditorScreen extends Screen {
-    private static final List<String> IDS = List.of("INFO","ARMOR","KEYS","EFFECTS","TARGET");
+    private static final List<String> IDS = List.of("INFO","ARMOR","KEYS");
     private String selected = "INFO";
     public HudEditorScreen() { super(Component.literal("NOVA HUD EDITOR")); }
     @Override public boolean isPauseScreen() { return false; }
@@ -30,9 +30,13 @@ public final class HudEditorScreen extends Screen {
     }
 
     private void move(int dx, int dy) {
-        int x = HudLayout.x(selected, 8) + dx;
-        int y = HudLayout.y(selected, 8) + dy;
-        HudLayout.move(selected, Math.max(0, Math.min(width - 20, x)), Math.max(0, Math.min(height - 20, y)));
+        int defaultX = selected.equals("KEYS") ? width - 82 : 6;
+        int defaultY = selected.equals("KEYS") ? height - 62 : selected.equals("ARMOR") ? 76 : 6;
+        int x = HudLayout.x(selected, defaultX) + dx;
+        int y = HudLayout.y(selected, defaultY) + dy;
+        int widgetW = selected.equals("KEYS") ? 64 : 160;
+        int widgetH = selected.equals("KEYS") ? 58 : 48;
+        HudLayout.move(selected, Math.max(0, Math.min(width - widgetW, x)), Math.max(0, Math.min(height - widgetH, y)));
         HudLayout.save();
     }
 
