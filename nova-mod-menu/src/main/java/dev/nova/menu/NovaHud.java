@@ -85,6 +85,15 @@ public final class NovaHud {
                 int percent = mc.player.getFoodData().getFoodLevel() * 5;
                 graphics.text(mc.font, Component.literal("Hunger: " + percent + "%"), x, y + row++ * 11, white);
             }
+            if (NovaMenu.MODULES.enabled("Max Health")) graphics.text(mc.font, Component.literal("Max Health: " + Math.round(mc.player.getMaxHealth())), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Health Missing")) graphics.text(mc.font, Component.literal("Missing Health: " + Math.round(mc.player.getMaxHealth()-mc.player.getHealth())), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Position X")) graphics.text(mc.font, Component.literal("X: " + String.format(java.util.Locale.ROOT, "%.2f", mc.player.getX())), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Position Y")) graphics.text(mc.font, Component.literal("Y: " + String.format(java.util.Locale.ROOT, "%.2f", mc.player.getY())), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Position Z")) graphics.text(mc.font, Component.literal("Z: " + String.format(java.util.Locale.ROOT, "%.2f", mc.player.getZ())), x, y + row++ * 11, white);
+            var blockPos = mc.player.blockPosition();
+            if (NovaMenu.MODULES.enabled("Block X")) graphics.text(mc.font, Component.literal("Block X: " + blockPos.getX()), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Block Y")) graphics.text(mc.font, Component.literal("Block Y: " + blockPos.getY()), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Block Z")) graphics.text(mc.font, Component.literal("Block Z: " + blockPos.getZ()), x, y + row++ * 11, white);
         }
 
         if (HudLayout.visible("ARMOR") && (NovaMenu.MODULES.enabled("Armor Status") || NovaMenu.MODULES.enabled("Armor Helmet") || NovaMenu.MODULES.enabled("Armor Chestplate") || NovaMenu.MODULES.enabled("Armor Leggings") || NovaMenu.MODULES.enabled("Armor Boots"))) {
