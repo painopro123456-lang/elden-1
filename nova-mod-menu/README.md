@@ -1,30 +1,40 @@
 # NOVA Mod Menu
 
-A standalone Fabric client mod with a custom NOVA in-game module interface. Open it with **Right Shift**.
+A client-side Fabric mod for Minecraft 26.2. Open the menu with **Right Shift** and the HUD editor with **Right Alt**.
 
-## Module set
+## Current implementation
 
-The registry contains **182 distinct modules** across HUD, Info, Visual, Movement, and Utility. HUD/Info modules read live local Minecraft state (player health, hunger, armor, position, motion, world time, weather, dimension, input, target state, and related values). Warning modules show live alerts. Fullbright, No View Bob, Wide FOV, and Auto Sprint apply client/gameplay settings; reversible visual settings restore their previous values when disabled. Module enabled states persist in `config/nova-menu.properties`.
+The registry contains 182 module entries. **22 are currently implemented**; unfinished entries are labelled **SOON** in the menu and cannot be toggled as if they worked.
 
-The menu supports category navigation, focused text filtering, scrolling, and per-module toggles. Each of the 182 entries has a live local-state display provider or one of the four explicit client actions (Fullbright, No View Bob, Wide FOV, Auto Sprint). Target block/entity and biome readouts use the actual crosshair/world registry data; session time measures time since the client mod initialized. Option changes are restored on shutdown and reversible options restore their prior values when toggled off. It is client-side and does not fabricate server data or include PvP/cheat modules.
+Implemented features:
+- FPS counter and player status HUD: coordinates, health, absorption, hunger, air, and direction.
+- Traditional Keystrokes HUD.
+- Armor Status HUD with live remaining durability for helmet, chestplate, leggings, and boots.
+- Bright Gamma (maximum vanilla gamma), No View Bob, adjustable Wide FOV, and Auto Sprint.
+- Persistent module toggles, HUD visibility/position storage, and FOV setting.
+- HUD editor with visibility controls and 8-pixel movement steps.
+- Settings screen for Wide FOV.
+- Right Shift / Right Alt keybinds with English labels.
 
-A static coverage check is included at `scripts/validate_modules.py`; CI runs it before attempting the Fabric build.
+This is not yet the requested 133 fully working modules. The other registry entries are reserved and visibly marked **SOON** rather than being represented as functional.
 
-## Target
+## Target toolchain
 
-- Minecraft 26.2 (port in progress)
+- Minecraft 26.2
 - Fabric Loader 0.19.3+
 - Fabric API 0.152.2+26.2
 - Java 25
+- Gradle 9.5.1
+- Fabric Loom 1.17-SNAPSHOT
 
 ## Build
 
-Requires JDK 25 and Gradle 9.5.1 with Fabric Loom 1.17 for the 26.2 port.
+From this directory, with JDK 25 installed:
 
 ```bash
-gradle build
+gradle build --no-daemon
 ```
 
-The JAR is produced in `build/libs/`. GitHub Actions is configured to build the project and upload the JAR artifact on push, pull request, or manual workflow dispatch.
+The remapped mod JAR should be in `build/libs/`.
 
-**Port status:** the 26.2 branch is being migrated from the previous 1.21.4 APIs and mappings. Do not treat it as a release until the dedicated 26.2 GitHub Actions build succeeds.
+**Build status:** source changes are committed to `port/minecraft-26.2`. The Minecraft 26.2 compilation has not yet completed successfully, so no JAR is being presented as verified.
