@@ -40,7 +40,7 @@ public final class ModuleRegistry {
     public int wideFov(){return wideFov;}
     public void adjustWideFov(int delta){wideFov=Math.max(70,Math.min(110,wideFov+delta));if(enabled("Wide FOV"))applySetting("Wide FOV",true);save();}
     private static boolean isImplemented(String name){
-        return Set.of("FPS","Current FPS","Keystrokes","Armor Status","Armor Helmet","Armor Chestplate","Armor Leggings","Armor Boots","Health","Current Health","Absorption","Hunger","Food Level","Air","Air Supply","Coordinates","Block Coordinates","Direction","Saturation","Experience","Sprinting","Horizontal Speed","Bright Gamma","No View Bob","Wide FOV","Auto Sprint").contains(name);
+        return Set.of("FPS","Current FPS","Keystrokes","Armor Status","Armor Helmet","Armor Chestplate","Armor Leggings","Armor Boots","Health","Current Health","Absorption","Hunger","Food Level","Air","Air Supply","Coordinates","Block Coordinates","Direction","Saturation","Experience","Sprinting","Horizontal Speed","Yaw","Pitch","Velocity X","Velocity Y","Velocity Z","On Ground","Sneaking","Swimming","Fall Distance","Health Percentage","Hunger Percentage","Bright Gamma","No View Bob","Wide FOV","Auto Sprint").contains(name);
     }
     public Module find(String name){return modules.stream().filter(m->m.name.equals(name)).findFirst().orElse(null);}
     public boolean enabled(String name){Module m=find(name);return m!=null&&m.enabled;}
