@@ -29,9 +29,6 @@ public final class NovaHud {
             if (NovaMenu.MODULES.enabled("FPS") || NovaMenu.MODULES.enabled("Current FPS")) {
                 graphics.text(mc.font, Component.literal("FPS: " + mc.getFps()), x, y + row++ * 11, white);
             }
-            if (NovaMenu.MODULES.enabled("FPS") || NovaMenu.MODULES.enabled("Current FPS")) {
-                graphics.text(mc.font, Component.literal("FPS: " + mc.getFps()), x, y + row++ * 11, white);
-            }
             if (NovaMenu.MODULES.enabled("Coordinates") || NovaMenu.MODULES.enabled("Block Coordinates")) {
                 var pos = mc.player.blockPosition();
                 graphics.text(mc.font, Component.literal("XYZ: " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ()), x, y + row++ * 11, white);
