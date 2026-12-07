@@ -2,36 +2,36 @@ package dev.nova.menu;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.util.InputConstants;
+import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
 public final class NovaMenu implements ClientModInitializer {
     public static final ModuleRegistry MODULES = ModuleRegistry.get();
-    private static KeyBinding openMenu;
-    private static KeyBinding openHudEditor;
+    private static KeyMapping openMenu;
+    private static KeyMapping openHudEditor;
 
     @Override
     public void onInitializeClient() {
         MODULES.registerDefaults();
-        openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.nova_menu.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
-            "key.categories.misc"
+        openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.nova_menu.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.MISC
         ));
-        openHudEditor = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.nova_menu.hud_editor", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, "key.categories.misc"));
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MODULES.restoreClientOptions());
+        openHudEditor = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.nova_menu.hud_editor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, KeyMapping.Category.MISC
+        ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             MODULES.tick(client);
-            while (openHudEditor.wasPressed()) { if (client.currentScreen == null) client.setScreen(new HudEditorScreen()); }
-            while (openMenu.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new NovaScreen());
-                else if (client.currentScreen instanceof NovaScreen) client.setScreen(null);
+            while (openHudEditor.consumeClick()) {
+                if (client.gui.screen() == null) client.gui.setScreen(new HudEditorScreen());
+            }
+            while (openMenu.consumeClick()) {
+                if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen());
+                else if (client.gui.screen() instanceof NovaScreen) client.gui.setScreen(null);
             }
         });
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) ->
-            NovaHud.render(drawContext));
+        NovaHud.register();
     }
 }
