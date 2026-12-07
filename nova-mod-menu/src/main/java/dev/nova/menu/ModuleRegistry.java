@@ -152,8 +152,12 @@ public final class ModuleRegistry {
     }
     private void load(){
         if(configPath==null||!Files.exists(configPath))return;Properties p=new Properties();
-        try(Reader r=Files.newBufferedReader(configPath)){p.load(r);wideFov=Math.max(70,Math.min(110,Integer.parseInt(p.getProperty("wideFov","110"))));for(Module m:modules)m.enabled=Boolean.parseBoolean(p.getProperty(m.name,"false"));}
-        catch(IOException ignored){}
+        try(Reader r=Files.newBufferedReader(configPath)){
+            p.load(r);
+            try{wideFov=Math.max(70,Math.min(110,Integer.parseInt(p.getProperty("wideFov","110"))));}
+            catch(NumberFormatException ignored){}
+            for(Module m:modules)m.enabled=Boolean.parseBoolean(p.getProperty(m.name,"false"));
+        }catch(IOException ignored){}
     }
     private void save(){if(configPath==null)return;Properties p=new Properties();p.setProperty("wideFov",Integer.toString(wideFov));for(Module m:modules)p.setProperty(m.name,Boolean.toString(m.enabled));
         try{Files.createDirectories(configPath.getParent());try(Writer w=Files.newBufferedWriter(configPath)){p.store(w,"NOVA module settings");}}catch(IOException ignored){}
