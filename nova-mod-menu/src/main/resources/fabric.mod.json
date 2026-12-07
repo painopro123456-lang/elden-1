@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nova_menu",
+  "version": "${version}",
+  "name": "NOVA Mod Menu",
+  "description": "A polished, configurable in-game module menu for NOVA.",
+  "authors": ["NOVA"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.nova.menu.NovaMenu"] },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

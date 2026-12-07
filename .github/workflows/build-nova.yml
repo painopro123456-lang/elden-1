@@ -1,6 +1,8 @@
 name: NOVA Mod Menu Build
 on:
   push:
+    branches:
+      - audit/nova-source
   workflow_dispatch:
 
 permissions:
