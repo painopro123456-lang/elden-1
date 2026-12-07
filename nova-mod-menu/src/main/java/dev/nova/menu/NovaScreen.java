@@ -65,12 +65,12 @@ public final class NovaScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int panelW = Math.min(820, width - 32);
         int left = (width - panelW) / 2;
         int top = Math.max(20, (height - 440) / 2);
         graphics.fill(left, top, left + panelW, top + 430, 0xF20B1018);
         graphics.fill(left, top, left + 4, top + 430, 0xFF8CDBFF);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         graphics.text(font, Component.literal("NOVA  /  " + NovaMenu.MODULES.readyCount() + " READY  •  " + NovaMenu.MODULES.count() + " TOTAL"), left + 18, top + 14, 0xFFF2F7FC);
         graphics.text(font, Component.literal("Right Shift: menu     Right Alt: HUD editor"), left + 18, top + 28, 0xFF91A2B4);
     }
