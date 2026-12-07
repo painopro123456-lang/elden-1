@@ -4,7 +4,7 @@ A client-side Fabric mod for Minecraft 26.2. Open the menu with **Right Shift** 
 
 ## Current implementation
 
-The registry contains 182 module entries. **45 are currently implemented**; unfinished entries are labelled **SOON** in the menu and cannot be toggled as if they worked.
+The registry contains 183 module entries. **45 are currently implemented**; unfinished entries are labelled **SOON** in the menu and cannot be toggled as if they worked.
 
 Implemented features:
 - FPS counter and player status HUD: health, max/missing health, absorption, hunger, saturation, air, XP, direction, yaw, pitch, and sprint state.
