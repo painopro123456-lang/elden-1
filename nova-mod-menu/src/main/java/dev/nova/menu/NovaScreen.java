@@ -49,8 +49,12 @@ public final class NovaScreen extends Screen {
             .bounds(left + 18, top + 350, 90, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Next"), b -> { page = Math.min(pages - 1, page + 1); rebuildWidgets(); })
             .bounds(left + panelW - 108, top + 350, 90, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
+        addRenderableWidget(Button.builder(Component.literal("Settings"), b -> minecraft.gui.setScreen(new NovaSettingsScreen()))
+            .bounds(left + panelW / 2 - 145, top + 390, 90, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("HUD editor"), b -> minecraft.gui.setScreen(new HudEditorScreen()))
             .bounds(left + panelW / 2 - 45, top + 390, 90, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
+            .bounds(left + panelW / 2 + 55, top + 390, 90, 22).build());
     }
 
     private List<ModuleRegistry.Module> filteredModules() {
