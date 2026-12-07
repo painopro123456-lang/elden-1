@@ -52,7 +52,7 @@ public final class ModuleRegistry {
     private void addMany(Category c,String... names){for(String n:names)add(n,descriptionFor(n),c);}
     private String descriptionFor(String n){
         if(!isImplemented(n))return "Not implemented yet. This entry is reserved and does not change gameplay or HUD.";
-        if(n.startsWith("Armor ")return "Live durability and equipped-item information.";
+        if(n.startsWith("Armor "))return "Live durability and equipped-item information.";
         if(n.startsWith("Key ")||n.equals("Keystrokes"))return "Live keyboard and movement input display.";
         if(n.contains("Coordinate")||n.contains("Position")||n.contains("Chunk"))return "Live player location and world-position readout.";
         if(n.contains("Health")||n.contains("Hunger")||n.contains("Air")||n.contains("Food"))return "Live player survival status readout.";
