@@ -4,10 +4,11 @@ A client-side Fabric mod for Minecraft 26.2. Open the menu with **Right Shift** 
 
 ## Current implementation
 
-The registry contains 182 module entries. **22 are currently implemented**; unfinished entries are labelled **SOON** in the menu and cannot be toggled as if they worked.
+The registry contains 182 module entries. **45 are currently implemented**; unfinished entries are labelled **SOON** in the menu and cannot be toggled as if they worked.
 
 Implemented features:
-- FPS counter and player status HUD: coordinates, health, absorption, hunger, air, and direction.
+- FPS counter and player status HUD: health, max/missing health, absorption, hunger, saturation, air, XP, direction, yaw, pitch, and sprint state.
+- Position and movement HUDs: precise XYZ, block XYZ, horizontal speed, velocity XYZ, on-ground, sneaking, swimming, and fall distance.
 - Traditional Keystrokes HUD.
 - Armor Status HUD with live remaining durability for helmet, chestplate, leggings, and boots.
 - Bright Gamma (maximum vanilla gamma), No View Bob, adjustable Wide FOV, and Auto Sprint.
