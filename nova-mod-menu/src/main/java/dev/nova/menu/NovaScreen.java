@@ -41,8 +41,8 @@ public final class NovaScreen extends Screen {
             int x = left + 18 + col * ((panelW - 44) / 2);
             int y = top + 84 + row * 42;
             addRenderableWidget(Button.builder(
-                Component.literal((module.enabled() ? "ON  " : "OFF  ") + module.name()),
-                b -> { module.toggle(); rebuildWidgets(); }
+                Component.literal((module.implemented() ? (module.enabled() ? "ON   " : "OFF  ") : "SOON  ") + module.name()),
+                b -> { if (module.implemented()) { module.toggle(); rebuildWidgets(); } }
             ).bounds(x, y, (panelW - 56) / 2, 30).build());
         }
         addRenderableWidget(Button.builder(Component.literal("Previous"), b -> { page = Math.max(0, page - 1); rebuildWidgets(); })
