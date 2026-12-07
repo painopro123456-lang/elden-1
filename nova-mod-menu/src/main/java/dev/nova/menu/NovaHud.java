@@ -46,7 +46,22 @@ public final class NovaHud {
                 graphics.text(mc.font, Component.literal("Air: " + mc.player.getAirSupply()), x, y + row++ * 11, white);
             }
             if (NovaMenu.MODULES.enabled("Direction")) {
-                graphics.text(mc.font, Component.literal("Yaw: " + Math.round(mc.player.getYRot())), x, y + row * 11, white);
+                String[] compass = {"S","SW","W","NW","N","NE","E","SE"};
+                int index = Math.floorMod((int)Math.floor(mc.player.getYRot() / 45.0f + 0.5f), 8);
+                graphics.text(mc.font, Component.literal("Direction: " + compass[index]), x, y + row++ * 11, white);
+            }
+            if (NovaMenu.MODULES.enabled("Saturation")) {
+                graphics.text(mc.font, Component.literal("Saturation: " + String.format(java.util.Locale.ROOT, "%.1f", mc.player.getFoodData().getSaturationLevel())), x, y + row++ * 11, white);
+            }
+            if (NovaMenu.MODULES.enabled("Experience")) {
+                graphics.text(mc.font, Component.literal("XP Level: " + mc.player.experienceLevel + " (" + Math.round(mc.player.experienceProgress * 100) + "%)"), x, y + row++ * 11, white);
+            }
+            if (NovaMenu.MODULES.enabled("Sprinting")) {
+                graphics.text(mc.font, Component.literal("Sprinting: " + (mc.player.isSprinting() ? "YES" : "NO")), x, y + row++ * 11, white);
+            }
+            if (NovaMenu.MODULES.enabled("Horizontal Speed")) {
+                double speed = mc.player.getDeltaMovement().horizontalDistance() * 20.0;
+                graphics.text(mc.font, Component.literal("Speed: " + String.format(java.util.Locale.ROOT, "%.2f", speed) + " m/s"), x, y + row++ * 11, white);
             }
         }
 
