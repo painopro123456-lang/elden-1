@@ -41,8 +41,8 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
-        super.extractRenderState(g, mx, my, delta);
         g.fill(width / 2 - 130, height / 2 - 145, width / 2 + 130, height / 2 + 150, 0xE916202B);
+        super.extractRenderState(g, mx, my, delta);
         g.centeredText(font, Component.literal("NOVA / HUD EDITOR"), width / 2, height / 2 - 132, 0xFFF2F7FC);
         g.centeredText(font, Component.literal("Choose a HUD, show/hide it, then move it in 8px steps."), width / 2, height / 2 - 118, 0xFF91A2B4);
     }
