@@ -82,7 +82,7 @@ public final class ModuleRegistry {
             "Session Timer","Play Session","Current Dimension","Current Biome","Current Coordinates","Current Direction","Current FPS","Current Hunger","Current Experience",
             "Current Weather","Current World Time","Current Game Mode","Current Target","Current Held Item","Current Armor","Current Chunk","Current Region","Current Speed","Current Velocity"
         );
-        addMany(Category.VISUAL,"Fullbright","No View Bob","Wide FOV","Biome Coordinates","Player Rotation","World Height Readout","Armor Piece Count","Held Item Name","Offhand Item Name","Current Dimension Name","Player Position Readout","Current Velocity Readout","Current Weather Readout");
+        addMany(Category.VISUAL,"Bright Gamma","No View Bob","Wide FOV","Biome Coordinates","Player Rotation","World Height Readout","Armor Piece Count","Held Item Name","Offhand Item Name","Current Dimension Name","Player Position Readout","Current Velocity Readout","Current Weather Readout");
         addMany(Category.MOVEMENT,"Auto Sprint","Sprint Indicator","Movement Indicator","Jump Indicator","Sneak Indicator","Water Movement Indicator","Fall Warning","Low Health Warning","Low Hunger Warning","Low Air Warning");
         addMany(Category.UTILITY,"Auto Tool Hint","Durability Warning","Totem Warning","Empty Offhand Warning","Low Food Warning","Effect Expiry Warning","Night Warning","Weather Warning","Void Warning","Target Information");
         configPath=FabricLoader.getInstance().getConfigDir().resolve("nova-menu.properties");
