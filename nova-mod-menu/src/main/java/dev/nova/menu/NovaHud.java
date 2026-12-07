@@ -26,6 +26,9 @@ public final class NovaHud {
         int row = 0;
 
         if (HudLayout.visible("INFO")) {
+            if (NovaMenu.MODULES.enabled("FPS") || NovaMenu.MODULES.enabled("Current FPS")) {
+                graphics.text(mc.font, Component.literal("FPS: " + mc.getFps()), x, y + row++ * 11, white);
+            }
             if (NovaMenu.MODULES.enabled("Coordinates") || NovaMenu.MODULES.enabled("Block Coordinates")) {
                 var pos = mc.player.blockPosition();
                 graphics.text(mc.font, Component.literal("XYZ: " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ()), x, y + row++ * 11, white);
@@ -35,6 +38,12 @@ public final class NovaHud {
             }
             if (NovaMenu.MODULES.enabled("Hunger") || NovaMenu.MODULES.enabled("Food Level")) {
                 graphics.text(mc.font, Component.literal("Hunger: " + mc.player.getFoodData().getFoodLevel() + " / 20"), x, y + row++ * 11, white);
+            }
+            if (NovaMenu.MODULES.enabled("Absorption")) {
+                graphics.text(mc.font, Component.literal("Absorption: " + Math.round(mc.player.getAbsorptionAmount())), x, y + row++ * 11, white);
+            }
+            if (NovaMenu.MODULES.enabled("Air") || NovaMenu.MODULES.enabled("Air Supply")) {
+                graphics.text(mc.font, Component.literal("Air: " + mc.player.getAirSupply()), x, y + row++ * 11, white);
             }
             if (NovaMenu.MODULES.enabled("Direction")) {
                 graphics.text(mc.font, Component.literal("Yaw: " + Math.round(mc.player.getYRot())), x, y + row * 11, white);
