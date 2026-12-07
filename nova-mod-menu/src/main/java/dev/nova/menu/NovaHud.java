@@ -63,6 +63,28 @@ public final class NovaHud {
                 double speed = mc.player.getDeltaMovement().horizontalDistance() * 20.0;
                 graphics.text(mc.font, Component.literal("Speed: " + String.format(java.util.Locale.ROOT, "%.2f", speed) + " m/s"), x, y + row++ * 11, white);
             }
+            if (NovaMenu.MODULES.enabled("Yaw")) {
+                graphics.text(mc.font, Component.literal("Yaw: " + String.format(java.util.Locale.ROOT, "%.1f", mc.player.getYRot())), x, y + row++ * 11, white);
+            }
+            if (NovaMenu.MODULES.enabled("Pitch")) {
+                graphics.text(mc.font, Component.literal("Pitch: " + String.format(java.util.Locale.ROOT, "%.1f", mc.player.getXRot())), x, y + row++ * 11, white);
+            }
+            var velocity = mc.player.getDeltaMovement();
+            if (NovaMenu.MODULES.enabled("Velocity X")) graphics.text(mc.font, Component.literal("Velocity X: " + String.format(java.util.Locale.ROOT, "%.2f", velocity.x)), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Velocity Y")) graphics.text(mc.font, Component.literal("Velocity Y: " + String.format(java.util.Locale.ROOT, "%.2f", velocity.y)), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Velocity Z")) graphics.text(mc.font, Component.literal("Velocity Z: " + String.format(java.util.Locale.ROOT, "%.2f", velocity.z)), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("On Ground")) graphics.text(mc.font, Component.literal("On Ground: " + (mc.player.onGround() ? "YES" : "NO")), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Sneaking")) graphics.text(mc.font, Component.literal("Sneaking: " + (mc.player.isCrouching() ? "YES" : "NO")), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Swimming")) graphics.text(mc.font, Component.literal("Swimming: " + (mc.player.isSwimming() ? "YES" : "NO")), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Fall Distance")) graphics.text(mc.font, Component.literal("Fall: " + String.format(java.util.Locale.ROOT, "%.1f", mc.player.fallDistance) + " blocks"), x, y + row++ * 11, white);
+            if (NovaMenu.MODULES.enabled("Health Percentage")) {
+                int percent = Math.round(mc.player.getHealth() / mc.player.getMaxHealth() * 100.0f);
+                graphics.text(mc.font, Component.literal("Health: " + percent + "%"), x, y + row++ * 11, white);
+            }
+            if (NovaMenu.MODULES.enabled("Hunger Percentage")) {
+                int percent = mc.player.getFoodData().getFoodLevel() * 5;
+                graphics.text(mc.font, Component.literal("Hunger: " + percent + "%"), x, y + row++ * 11, white);
+            }
         }
 
         if (HudLayout.visible("ARMOR") && (NovaMenu.MODULES.enabled("Armor Status") || NovaMenu.MODULES.enabled("Armor Helmet") || NovaMenu.MODULES.enabled("Armor Chestplate") || NovaMenu.MODULES.enabled("Armor Leggings") || NovaMenu.MODULES.enabled("Armor Boots"))) {
