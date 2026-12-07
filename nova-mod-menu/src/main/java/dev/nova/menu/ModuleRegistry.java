@@ -27,9 +27,9 @@ public final class ModuleRegistry {
     private static final ModuleRegistry INSTANCE=new ModuleRegistry();
     private final List<Module> modules=new ArrayList<>();
     private Path configPath;
-    private double previousGamma=-1;
-    private boolean previousBob=true;
-    private int previousFov=-1;
+    private Double previousGamma;
+    private Boolean previousBob;
+    private Integer previousFov;
     private ModuleRegistry(){}
     public static ModuleRegistry get(){return INSTANCE;}
     public List<Module> all(){return Collections.unmodifiableList(modules);}
@@ -90,16 +90,56 @@ public final class ModuleRegistry {
         for(Module m:modules) if(m.enabled) applySetting(m.name,true);
     }
     private void applySetting(String name,boolean on){
-        // Reserved for reversible client options; module toggles remain safely persisted.
+        Minecraft client=Minecraft.getInstance();
+        if(client==null||client.options==null)return;
+        switch(name){
+            case "Fullbright" -> {
+                if(on){
+                    if(previousGamma==null)previousGamma=client.options.gamma().getValue();
+                    client.options.gamma().setValue(16.0);
+                }else if(previousGamma!=null){
+                    client.options.gamma().setValue(previousGamma); previousGamma=null;
+                }
+            }
+            case "No View Bob" -> {
+                if(on){
+                    if(previousBob==null)previousBob=client.options.bobView().getValue();
+                    client.options.bobView().setValue(false);
+                }else if(previousBob!=null){
+                    client.options.bobView().setValue(previousBob); previousBob=null;
+                }
+            }
+            case "Wide FOV" -> {
+                if(on){
+                    if(previousFov==null)previousFov=client.options.fov().getValue();
+                    client.options.fov().setValue(110);
+                }else if(previousFov!=null){
+                    client.options.fov().setValue(previousFov); previousFov=null;
+                }
+            }
+        }
+        client.options.save();
     }
 
     public void tick(Minecraft client){
-        // Per-tick actions are added only when supported by the target Minecraft API.
+        if(client.player==null)return;
+        if(enabled("Auto Sprint")){
+            boolean forward=client.options.keyUp.isDown();
+            boolean canSprint=forward&&!client.player.isCrouching()
+                &&client.player.getFoodData().getFoodLevel()>6
+                &&!client.player.isPassenger();
+            if(canSprint&&!client.player.isSprinting())client.player.setSprinting(true);
+        }
     }
 
     /** Restore client options changed by NOVA when the menu is shut down. */
     public void restoreClientOptions(){
-        // No global options are modified by this build.
+        Minecraft client=Minecraft.getInstance();
+        if(client==null||client.options==null)return;
+        if(previousGamma!=null){client.options.gamma().setValue(previousGamma);previousGamma=null;}
+        if(previousBob!=null){client.options.bobView().setValue(previousBob);previousBob=null;}
+        if(previousFov!=null){client.options.fov().setValue(previousFov);previousFov=null;}
+        client.options.save();
     }
     private void load(){
         if(configPath==null||!Files.exists(configPath))return;Properties p=new Properties();
