@@ -29,10 +29,10 @@ public final class NovaSettingsScreen extends Screen {
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
-        super.extractRenderState(g,mx,my,delta);
         int center=width/2,top=Math.max(36,height/2-95);
         g.fill(center-140,top,center+140,top+145,0xE916202B);
         g.fill(center-140,top,center-136,top+145,0xFF8CDBFF);
+        super.extractRenderState(g,mx,my,delta);
         g.centeredText(font,Component.literal("NOVA SETTINGS"),center,top+14,0xFFF2F7FC);
         g.centeredText(font,Component.literal("Wide FOV: "+NovaMenu.MODULES.wideFov()+"°"),center,top+32,0xFFB8C7D6);
         g.centeredText(font,Component.literal("Applies while the Wide FOV module is enabled."),center,top+78,0xFF91A2B4);
