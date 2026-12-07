@@ -70,7 +70,7 @@ public final class ModuleRegistry {
         modules.clear();
         addMany(Category.HUD,
             "FPS","Keystrokes","Armor Status","Armor Helmet","Armor Chestplate","Armor Leggings","Armor Boots","Offhand Item","Held Item","Held Item Count",
-            "Health","Health Percentage","Absorption","Hunger","Saturation","Experience","Experience Level","Air","Air Percentage","Fire Status",
+            "Health","Health Percentage","Absorption","Hunger","Hunger Percentage","Saturation","Experience","Experience Level","Air","Air Percentage","Fire Status",
             "Coordinates","Block Coordinates","Chunk Coordinates","Region Coordinates","Direction","Yaw","Pitch","Horizontal Speed","Vertical Speed","Total Speed",
             "Velocity X","Velocity Y","Velocity Z","On Ground","Sprinting","Sneaking","Swimming","Flying Status","Fall Distance","Movement State",
             "Jump Key","Forward Key","Back Key","Left Key","Right Key","Sneak Key","Sprint Key","Use Key","Attack Key","Jump Status",
