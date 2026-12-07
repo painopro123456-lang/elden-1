@@ -31,11 +31,14 @@ public final class ModuleRegistry {
     private Double previousGamma;
     private Boolean previousBob;
     private Integer previousFov;
+    private int wideFov=110;
     private ModuleRegistry(){}
     public static ModuleRegistry get(){return INSTANCE;}
     public List<Module> all(){return Collections.unmodifiableList(modules);}
     public long count(){return modules.size();}
     public long readyCount(){return modules.stream().filter(Module::implemented).count();}
+    public int wideFov(){return wideFov;}
+    public void adjustWideFov(int delta){wideFov=Math.max(70,Math.min(110,wideFov+delta));if(enabled("Wide FOV"))applySetting("Wide FOV",true);save();}
     private static boolean isImplemented(String name){
         return Set.of("FPS","Current FPS","Keystrokes","Armor Status","Armor Helmet","Armor Chestplate","Armor Leggings","Armor Boots","Health","Current Health","Absorption","Hunger","Food Level","Air","Air Supply","Coordinates","Block Coordinates","Direction","Bright Gamma","No View Bob","Wide FOV","Auto Sprint").contains(name);
     }
@@ -118,7 +121,7 @@ public final class ModuleRegistry {
             case "Wide FOV" -> {
                 if(on){
                     if(previousFov==null)previousFov=client.options.fov().getValue();
-                    client.options.fov().setValue(110);
+                    client.options.fov().setValue(wideFov);
                 }else if(previousFov!=null){
                     client.options.fov().setValue(previousFov); previousFov=null;
                 }
@@ -149,10 +152,10 @@ public final class ModuleRegistry {
     }
     private void load(){
         if(configPath==null||!Files.exists(configPath))return;Properties p=new Properties();
-        try(Reader r=Files.newBufferedReader(configPath)){p.load(r);for(Module m:modules)m.enabled=Boolean.parseBoolean(p.getProperty(m.name,"false"));}
+        try(Reader r=Files.newBufferedReader(configPath)){p.load(r);wideFov=Math.max(70,Math.min(110,Integer.parseInt(p.getProperty("wideFov","110"))));for(Module m:modules)m.enabled=Boolean.parseBoolean(p.getProperty(m.name,"false"));}
         catch(IOException ignored){}
     }
-    private void save(){if(configPath==null)return;Properties p=new Properties();for(Module m:modules)p.setProperty(m.name,Boolean.toString(m.enabled));
+    private void save(){if(configPath==null)return;Properties p=new Properties();p.setProperty("wideFov",Integer.toString(wideFov));for(Module m:modules)p.setProperty(m.name,Boolean.toString(m.enabled));
         try{Files.createDirectories(configPath.getParent());try(Writer w=Files.newBufferedWriter(configPath)){p.store(w,"NOVA module settings");}}catch(IOException ignored){}
     }
 }
