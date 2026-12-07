@@ -40,7 +40,7 @@ public final class ModuleRegistry {
     public int wideFov(){return wideFov;}
     public void adjustWideFov(int delta){wideFov=Math.max(70,Math.min(110,wideFov+delta));if(enabled("Wide FOV"))applySetting("Wide FOV",true);save();}
     private static boolean isImplemented(String name){
-        return Set.of("FPS","Current FPS","Keystrokes","Armor Status","Armor Helmet","Armor Chestplate","Armor Leggings","Armor Boots","Health","Current Health","Absorption","Hunger","Food Level","Air","Air Supply","Coordinates","Block Coordinates","Direction","Saturation","Experience","Sprinting","Horizontal Speed","Yaw","Pitch","Velocity X","Velocity Y","Velocity Z","On Ground","Sneaking","Swimming","Fall Distance","Health Percentage","Hunger Percentage","Bright Gamma","No View Bob","Wide FOV","Auto Sprint").contains(name);
+        return Set.of("FPS","Current FPS","Keystrokes","Armor Status","Armor Helmet","Armor Chestplate","Armor Leggings","Armor Boots","Health","Current Health","Absorption","Hunger","Food Level","Air","Air Supply","Coordinates","Block Coordinates","Direction","Saturation","Experience","Sprinting","Horizontal Speed","Yaw","Pitch","Velocity X","Velocity Y","Velocity Z","On Ground","Sneaking","Swimming","Fall Distance","Health Percentage","Hunger Percentage","Max Health","Health Missing","Position X","Position Y","Position Z","Block X","Block Y","Block Z","Bright Gamma","No View Bob","Wide FOV","Auto Sprint").contains(name);
     }
     public Module find(String name){return modules.stream().filter(m->m.name.equals(name)).findFirst().orElse(null);}
     public boolean enabled(String name){Module m=find(name);return m!=null&&m.enabled;}
@@ -54,7 +54,7 @@ public final class ModuleRegistry {
         if(!isImplemented(n))return "Not implemented yet. This entry is reserved and does not change gameplay or HUD.";
         if(n.startsWith("Armor "))return "Live durability and equipped-item information.";
         if(n.startsWith("Key ")||n.equals("Keystrokes"))return "Live keyboard and movement input display.";
-        if(n.contains("Coordinate")||n.contains("Position")||n.contains("Chunk"))return "Live player location and world-position readout.";
+        if(n.contains("Coordinate")||n.contains("Position")||n.contains("Chunk")||n.startsWith("Block "))return "Live player location and world-position readout.";
         if(n.contains("Health")||n.contains("Hunger")||n.contains("Air")||n.contains("Food")||n.equals("Saturation"))return "Live player survival status readout.";
         if(n.contains("Speed")||n.contains("Velocity")||n.contains("Movement")||n.equals("Sprinting"))return "Live movement and motion readout.";
         if(n.equals("Experience"))return "Live experience level and progress readout.";
