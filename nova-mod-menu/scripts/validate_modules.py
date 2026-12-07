@@ -31,6 +31,11 @@ hud_modules = {
     "Armor Chestplate", "Armor Leggings", "Armor Boots", "Health",
     "Current Health", "Absorption", "Hunger", "Food Level", "Air",
     "Air Supply", "Coordinates", "Block Coordinates", "Direction",
+    "Saturation", "Experience", "Sprinting", "Horizontal Speed", "Yaw",
+    "Pitch", "Velocity X", "Velocity Y", "Velocity Z", "On Ground",
+    "Sneaking", "Swimming", "Fall Distance", "Health Percentage",
+    "Hunger Percentage", "Max Health", "Health Missing", "Position X",
+    "Position Y", "Position Z", "Block X", "Block Y", "Block Z",
 }
 for name in sorted(ready & hud_modules):
     if f'"{name}"' not in hud:
