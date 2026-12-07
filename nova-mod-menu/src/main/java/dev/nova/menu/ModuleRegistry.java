@@ -37,7 +37,7 @@ public final class ModuleRegistry {
     public long count(){return modules.size();}
     public long readyCount(){return modules.stream().filter(Module::implemented).count();}
     private static boolean isImplemented(String name){
-        return Set.of("FPS","Current FPS","Keystrokes","Armor Status","Armor Helmet","Armor Chestplate","Armor Leggings","Armor Boots","Health","Current Health","Absorption","Hunger","Food Level","Air","Air Supply","Coordinates","Block Coordinates","Direction","Fullbright","No View Bob","Wide FOV","Auto Sprint").contains(name);
+        return Set.of("FPS","Current FPS","Keystrokes","Armor Status","Armor Helmet","Armor Chestplate","Armor Leggings","Armor Boots","Health","Current Health","Absorption","Hunger","Food Level","Air","Air Supply","Coordinates","Block Coordinates","Direction","Bright Gamma","No View Bob","Wide FOV","Auto Sprint").contains(name);
     }
     public Module find(String name){return modules.stream().filter(m->m.name.equals(name)).findFirst().orElse(null);}
     public boolean enabled(String name){Module m=find(name);return m!=null&&m.enabled;}
@@ -54,7 +54,7 @@ public final class ModuleRegistry {
         if(n.contains("Health")||n.contains("Hunger")||n.contains("Air")||n.contains("Food"))return "Live player survival status readout.";
         if(n.contains("Speed")||n.contains("Velocity")||n.contains("Movement"))return "Live movement and motion readout.";
         if(n.contains("Time")||n.contains("Day")||n.contains("World"))return "Live world-state information.";
-        if(n.equals("Fullbright"))return "Raises local world brightness; restores the previous setting when disabled.";
+        if(n.equals("Bright Gamma"))return "Sets vanilla gamma to maximum brightness; restores the previous setting when disabled.";
         if(n.equals("Auto Sprint"))return "Automatically sprints while moving forward when hunger permits.";
         if(n.equals("No View Bob"))return "Disables first-person camera bobbing and restores your setting.";
         if(n.equals("Wide FOV"))return "Sets a wider field of view and restores your previous value.";
@@ -98,10 +98,10 @@ public final class ModuleRegistry {
         Minecraft client=Minecraft.getInstance();
         if(client==null||client.options==null)return;
         switch(name){
-            case "Fullbright" -> {
+            case "Bright Gamma" -> {
                 if(on){
                     if(previousGamma==null)previousGamma=client.options.gamma().getValue();
-                    client.options.gamma().setValue(16.0);
+                    client.options.gamma().setValue(1.0);
                 }else if(previousGamma!=null){
                     client.options.gamma().setValue(previousGamma); previousGamma=null;
                 }
