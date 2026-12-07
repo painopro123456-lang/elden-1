@@ -19,6 +19,7 @@ public final class ModuleRegistry {
         }
         public String name(){return name;} public String description(){return description;}
         public Category category(){return category;} public boolean enabled(){return enabled;}
+        public boolean implemented(){return ModuleRegistry.isImplemented(name);}
         public void toggle(){setEnabled(!enabled);} public void setEnabled(boolean value){
             if(enabled==value)return; enabled=value; ModuleRegistry.INSTANCE.applySetting(name,value); ModuleRegistry.INSTANCE.save();
         }
@@ -34,6 +35,10 @@ public final class ModuleRegistry {
     public static ModuleRegistry get(){return INSTANCE;}
     public List<Module> all(){return Collections.unmodifiableList(modules);}
     public long count(){return modules.size();}
+    public long readyCount(){return modules.stream().filter(Module::implemented).count();}
+    private static boolean isImplemented(String name){
+        return Set.of("FPS","Current FPS","Keystrokes","Armor Status","Armor Helmet","Armor Chestplate","Armor Leggings","Armor Boots","Health","Current Health","Absorption","Hunger","Food Level","Air","Air Supply","Coordinates","Block Coordinates","Direction","Fullbright","No View Bob","Wide FOV","Auto Sprint").contains(name);
+    }
     public Module find(String name){return modules.stream().filter(m->m.name.equals(name)).findFirst().orElse(null);}
     public boolean enabled(String name){Module m=find(name);return m!=null&&m.enabled;}
 
@@ -53,7 +58,7 @@ public final class ModuleRegistry {
         if(n.equals("Auto Sprint"))return "Automatically sprints while moving forward when hunger permits.";
         if(n.equals("No View Bob"))return "Disables first-person camera bobbing and restores your setting.";
         if(n.equals("Wide FOV"))return "Sets a wider field of view and restores your previous value.";
-        return "Live client-side status overlay; no server-side data is fabricated.";
+        return "Not implemented yet. This entry is reserved and does not change gameplay or HUD.";
     }
 
     public void registerDefaults(){
