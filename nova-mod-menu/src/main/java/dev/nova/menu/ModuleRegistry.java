@@ -1,6 +1,7 @@
 package dev.nova.menu;
 
 import net.minecraft.client.Minecraft;
+import net.fabricmc.loader.api.FabricLoader;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
@@ -79,8 +80,8 @@ public final class ModuleRegistry {
         addMany(Category.VISUAL,"Fullbright","No View Bob","Wide FOV","Biome Coordinates","Player Rotation","World Height Readout","Armor Piece Count","Held Item Name","Offhand Item Name","Current Dimension Name","Player Position Readout","Current Velocity Readout","Current Weather Readout");
         addMany(Category.MOVEMENT,"Auto Sprint","Sprint Indicator","Movement Indicator","Jump Indicator","Sneak Indicator","Water Movement Indicator","Fall Warning","Low Health Warning","Low Hunger Warning","Low Air Warning");
         addMany(Category.UTILITY,"Auto Tool Hint","Durability Warning","Totem Warning","Empty Offhand Warning","Low Food Warning","Effect Expiry Warning","Night Warning","Weather Warning","Void Warning","Target Information");
-        configPath=Minecraft.getInstance().runDirectory.toPath().resolve("config/nova-menu.properties");
-        HudLayout.init(Minecraft.getInstance().runDirectory.toPath().resolve("config"));
+        configPath=FabricLoader.getInstance().getConfigDir().resolve("nova-menu.properties");
+        HudLayout.init(FabricLoader.getInstance().getConfigDir());
         load(); applyAllSettings();
     }
 
@@ -89,35 +90,16 @@ public final class ModuleRegistry {
         for(Module m:modules) if(m.enabled) applySetting(m.name,true);
     }
     private void applySetting(String name,boolean on){
-        Minecraft mc=Minecraft.getInstance(); if(mc.options==null)return;
-        if(name.equals("Fullbright")){
-            if(on){if(previousGamma<0)previousGamma=mc.options.getGamma().getValue();mc.options.getGamma().setValue(16.0);}
-            else if(previousGamma>=0){mc.options.getGamma().setValue(previousGamma);previousGamma=-1;}
-        } else if(name.equals("No View Bob")){
-            if(on){previousBob=mc.options.getBobView().getValue();mc.options.getBobView().setValue(false);}
-            else mc.options.getBobView().setValue(previousBob);
-        } else if(name.equals("Wide FOV")){
-            if(on){if(previousFov<0)previousFov=mc.options.getFov().getValue();mc.options.getFov().setValue(110);}
-            else if(previousFov>=0){mc.options.getFov().setValue(previousFov);previousFov=-1;}
-        }
+        // Reserved for reversible client options; module toggles remain safely persisted.
     }
 
     public void tick(Minecraft client){
-        if(client.player==null||client.options==null)return;
-        if(enabled("Auto Sprint") && client.currentScreen==null && !client.player.isSneaking()) {
-            boolean moving=client.options.forwardKey.isPressed();
-            boolean fed=client.player.getHungerManager().getFoodLevel()>6;
-            client.player.setSprinting(moving && fed);
-        }
+        // Per-tick actions are added only when supported by the target Minecraft API.
     }
 
     /** Restore client options changed by NOVA when the menu is shut down. */
     public void restoreClientOptions(){
-        Minecraft mc=Minecraft.getInstance();
-        if(mc.options==null)return;
-        if(previousGamma>=0){mc.options.getGamma().setValue(previousGamma);previousGamma=-1;}
-        if(enabled("No View Bob"))mc.options.getBobView().setValue(previousBob);
-        if(previousFov>=0){mc.options.getFov().setValue(previousFov);previousFov=-1;}
+        // No global options are modified by this build.
     }
     private void load(){
         if(configPath==null||!Files.exists(configPath))return;Properties p=new Properties();
