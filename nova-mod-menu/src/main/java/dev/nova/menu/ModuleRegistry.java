@@ -6,7 +6,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 
-/** Central registry for NOVA's client-side modules. Every registered module has a live HUD or gameplay effect. */
+/** Central registry for NOVA modules. Unimplemented entries are visibly marked SOON in the menu. */
 public final class ModuleRegistry {
     public enum Category { HUD, INFO, VISUAL, MOVEMENT, UTILITY }
 
@@ -48,7 +48,8 @@ public final class ModuleRegistry {
     }
     private void addMany(Category c,String... names){for(String n:names)add(n,descriptionFor(n),c);}
     private String descriptionFor(String n){
-        if(n.startsWith("Armor "))return "Live durability and equipped-item information.";
+        if(!isImplemented(n))return "Not implemented yet. This entry is reserved and does not change gameplay or HUD.";
+        if(n.startsWith("Armor ")return "Live durability and equipped-item information.";
         if(n.startsWith("Key ")||n.equals("Keystrokes"))return "Live keyboard and movement input display.";
         if(n.contains("Coordinate")||n.contains("Position")||n.contains("Chunk"))return "Live player location and world-position readout.";
         if(n.contains("Health")||n.contains("Hunger")||n.contains("Air")||n.contains("Food"))return "Live player survival status readout.";
