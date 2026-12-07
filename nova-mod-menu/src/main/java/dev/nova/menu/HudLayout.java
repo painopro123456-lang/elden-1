@@ -3,7 +3,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 public final class HudLayout {
-    private static final List<String> IDS = List.of("INFO","ARMOR","KEYS","EFFECTS","TARGET");
+    private static final List<String> IDS = List.of("INFO","ARMOR","KEYS");
     private static final Map<String,int[]> POS = new HashMap<>();
     private static final Set<String> HIDDEN = new HashSet<>();
     private static Path file;
