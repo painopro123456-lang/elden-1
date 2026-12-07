@@ -7,7 +7,7 @@ group = project.maven_group
 
 base { archivesName = project.archives_base_name }
 
-repositories { mavenCentral() }
+repositories {\n    maven { url = "https://maven.fabricmc.net/" }\n    mavenCentral()\n}
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
