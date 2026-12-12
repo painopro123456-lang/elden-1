@@ -35,7 +35,13 @@ public class NovaClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (open.consumeClick()) mc.gui.setScreen(new NovaScreen());
-            if (mc.player == null) return;
+            if (mc.player == null) {
+                for (Module m : Modules.ALL) {
+                    if (m instanceof dev.nova.module.ZoomModule zoom) zoom.restore(mc);
+                    if (m instanceof dev.nova.module.ToggleKeyModule toggle) toggle.reset(mc);
+                }
+                return;
+            }
             for (Module m : Modules.ALL) if (m.enabled) m.onTick(mc);
         });
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
