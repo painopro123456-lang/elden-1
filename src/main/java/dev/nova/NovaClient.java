@@ -41,7 +41,19 @@ public class NovaClient implements ClientModInitializer {
                 }
                 return;
             }
-            for (Module m : Modules.ALL) if (m.enabled) m.onTick(mc);
+            boolean configChanged = false;
+            for (Module m : Modules.ALL) {
+                if (!m.enabled) continue;
+                try {
+                    m.onTick(mc);
+                } catch (RuntimeException error) {
+                    m.enabled = false;
+                    try { m.onDisable(mc); } catch (RuntimeException ignored) {}
+                    System.err.println("Nova: disabled '" + m.name + "' after a runtime error: " + error);
+                    configChanged = true;
+                }
+            }
+            if (configChanged) Config.save();
         });
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("nova", "hud"), (g, delta) -> hud(g));
@@ -61,13 +73,17 @@ public class NovaClient implements ClientModInitializer {
             colors.add(module.name.endsWith("alert") ? 0xFFFF5555 : WHITE);
         }
         int bottomReserve = enabled("Keystrokes") ? 118 : 12;
-        int rowsPerColumn = Math.max(1, (g.guiHeight() - bottomReserve - 8) / 10);
-        // Continue into as many columns as the screen needs. Never silently
-        // discard enabled modules just because a fixed three-column limit was hit.
-        int columns = Math.max(1, (lines.size() + rowsPerColumn - 1) / rowsPerColumn);
-        int availableWidth = Math.max(48, g.guiWidth() - 16);
+        // A familiar compact client array-list: up to four readable columns.
+        // Column count is based on screen width, not the number of vertical rows,
+        // so enabling many HUDs cannot create dozens of off-screen columns.
+        int availableWidth = Math.max(120, g.guiWidth() - 16);
+        int maxColumns = Math.max(1, Math.min(4, availableWidth / 128));
+        int columns = Math.min(Math.max(1, lines.size()), maxColumns);
+        int rowsPerColumn = Math.max(1, (lines.size() + columns - 1) / columns);
         int columnWidth = Math.max(48, availableWidth / columns - 8);
         int columnStep = columnWidth + 8;
+        int availableHeight = Math.max(10, g.guiHeight() - bottomReserve - 8);
+        int rowStep = Math.max(8, Math.min(10, availableHeight / rowsPerColumn));
         for (int i = 0; i < lines.size(); i++) {
             int column = i / rowsPerColumn;
             String line = lines.get(i);
@@ -79,7 +95,7 @@ public class NovaClient implements ClientModInitializer {
                 line += "...";
             }
             int x = 4 + column * columnStep;
-            int y = 4 + (i % rowsPerColumn) * 10;
+            int y = 4 + (i % rowsPerColumn) * rowStep;
             g.text(mc.font, line, x, y, colors.get(i), true);
         }
         drawArmor(g, mc);
