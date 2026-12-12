@@ -32,6 +32,7 @@ public class NovaScreen extends Screen {
             int tx = tileX(i), ty = tileY(i), tw = tileW();
             g.fill(tx, ty, tx + tw, ty + TILE_H, 0xFF1A2744);
             String name = m.name;
+            g.text(font, mark(name), tx + 5, ty + 5, 0xFF7186A8, false);
             int split = name.length();
             while (split > 0 && font.width(name.substring(0, split)) > tw - 8) {
                 split = name.lastIndexOf(' ', split - 1);
@@ -47,6 +48,12 @@ public class NovaScreen extends Screen {
             g.centeredText(font, m.enabled ? "ON" : "OFF", tx + tw / 2, ty + TILE_H - 12, 0xFFFFFFFF);
         }
         g.disableScissor();
+    }
+
+    private String mark(String name) {
+        String[] words = name.split(" ");
+        if (words.length == 1) return words[0].substring(0, 1).toUpperCase();
+        return (words[0].substring(0, 1) + words[1].substring(0, 1)).toUpperCase();
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
