@@ -71,7 +71,9 @@ public class NovaClient implements ClientModInitializer {
         drawKeystrokes(g, mc);
         if (enabled("CPS")) {
             String cps = Clicks.text();
-            g.text(mc.font, cps, 8, g.guiHeight() - (enabled("Keystrokes") ? 17 : 12), WHITE, true);
+            // Keep CPS above the full keystrokes widget, including mouse buttons.
+            int cpsY = enabled("Keystrokes") ? g.guiHeight() - 118 : g.guiHeight() - 12;
+            g.text(mc.font, cps, 8, cpsY, WHITE, true);
         }
     }
 
