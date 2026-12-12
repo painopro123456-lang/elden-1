@@ -32,6 +32,11 @@ public class ToggleKeyModule extends Module {
     }
 
     @Override public void onDisable(Minecraft mc) {
+        reset(mc);
+    }
+
+    /** Releases the vanilla binding when leaving a world without disabling the module. */
+    public void reset(Minecraft mc) {
         toggled = false;
         key.apply(mc).setDown(false);
     }
