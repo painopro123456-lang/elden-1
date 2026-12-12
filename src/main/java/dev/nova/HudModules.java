@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -135,7 +136,7 @@ public final class HudModules {
 
         // Player state readouts.
         add("Absorption", mc -> "Absorption %.1f".formatted(mc.player.getAbsorptionAmount()));
-        add("Exhaustion", mc -> "Exhaustion %.1f".formatted(mc.player.getFoodData().getExhaustionLevel()));
+        add("World time", mc -> { long t = mc.level.getDayTime() % 24000; return "World time %02d:%02d".formatted((t / 1000 + 6) % 24, (t % 1000) * 60 / 1000); });
         add("On ground", mc -> mc.player.onGround() ? "On ground" : "Airborne");
         add("Sprinting", mc -> mc.player.isSprinting() ? "Sprinting" : "Not sprinting");
         add("Sneaking", mc -> mc.player.isCrouching() ? "Sneaking" : "Not sneaking");
@@ -151,7 +152,7 @@ public final class HudModules {
         add("Creative mode", mc -> mc.player.isCreative() ? "Creative" : null);
         add("Spectator mode", mc -> mc.player.isSpectator() ? "Spectator" : null);
         add("Underwater", mc -> mc.player.isUnderWater() ? "Underwater" : null);
-        add("Powder snow", mc -> mc.player.isInPowderSnow() ? "In powder snow" : null);
+        add("Powder snow", mc -> mc.level.getBlockState(mc.player.blockPosition()).is(Blocks.POWDER_SNOW) ? "In powder snow" : null);
         add("Inside block", mc -> mc.player.isInWall() ? "Inside block" : null);
         add("Main hand item", mc -> mc.player.getMainHandItem().isEmpty() ? "Main hand empty"
                 : "Main hand: " + mc.player.getMainHandItem().getHoverName().getString());
