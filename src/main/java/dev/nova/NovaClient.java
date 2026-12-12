@@ -99,7 +99,7 @@ public class NovaClient implements ClientModInitializer {
         int visible = 0;
         for (int i = 0; i < slots.length; i++) {
             ItemStack stack = mc.player.getItemBySlot(slots[i]);
-            if (((i < 4 && showAll) || enabled(names[i])) && !stack.isEmpty()) visible++;
+            if (((i < 4 && showAll) || enabled(names[i])) && stack.isDamageableItem()) visible++;
         }
 
         if (visible > 0) {
@@ -107,15 +107,13 @@ public class NovaClient implements ClientModInitializer {
             int y = 5;
             for (int i = 0; i < slots.length; i++) {
                 ItemStack stack = mc.player.getItemBySlot(slots[i]);
-                if (!((i < 4 && showAll) || enabled(names[i])) || stack.isEmpty()) continue;
+                if (!((i < 4 && showAll) || enabled(names[i])) || !stack.isDamageableItem()) continue;
                 g.item(stack, x, y, 0);
                 if (stack.isDamageableItem()) {
                     int remaining = stack.getMaxDamage() - stack.getDamageValue();
                     int percent = remaining * 100 / stack.getMaxDamage();
                     int color = percent <= 10 ? 0xFFFF5555 : percent <= 30 ? 0xFFFFCC55 : WHITE;
                     g.centeredText(mc.font, Integer.toString(remaining), x + 8, y + 18, color);
-                } else {
-                    g.centeredText(mc.font, Integer.toString(stack.getCount()), x + 8, y + 18, WHITE);
                 }
                 x += 24;
             }
