@@ -12,12 +12,13 @@ public final class Config {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("nova.properties");
 
     public static void load(Minecraft mc) {
-        if (!Files.exists(FILE)) return;
         var p = new Properties();
-        try (var in = Files.newInputStream(FILE)) {
-            p.load(in);
-        } catch (IOException e) {
-            System.err.println("Nova: could not load config: " + e);
+        if (Files.exists(FILE)) {
+            try (var in = Files.newInputStream(FILE)) {
+                p.load(in);
+            } catch (IOException e) {
+                System.err.println("Nova: could not load config: " + e);
+            }
         }
         for (Module m : Modules.ALL) {
             m.enabled = Boolean.parseBoolean(p.getProperty(m.name, "false"));
@@ -31,10 +32,13 @@ public final class Config {
                 }
             }
         }
+        HudLayout.load(p);
     }
+
     public static void save() {
         var p = new Properties();
         for (Module m : Modules.ALL) p.setProperty(m.name, String.valueOf(m.enabled));
+        HudLayout.save(p);
         try {
             Files.createDirectories(FILE.getParent());
         } catch (IOException e) {
