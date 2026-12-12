@@ -51,27 +51,35 @@ public class NovaClient implements ClientModInitializer {
     private static void hud(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
-        // Traditional client info HUD: plain shadowed text, no cards or dashboard panels.
-        int column = 0, x = 4, y = 4;
-        int bottomReserve = enabled("Keystrokes") ? 118 : 12;
-        int columnLimit = Math.max(10, g.guiHeight() - bottomReserve);
-        int columnStep = Math.max(120, g.guiWidth() / 3);
+        // Compact text HUD with fixed-width columns and safe truncation.
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        java.util.List<Integer> colors = new java.util.ArrayList<>();
         for (Module module : Modules.ALL) {
             if (!module.enabled || isDrawnSeparately(module.name)) continue;
             String line = module.hudText(mc);
             if (line == null || line.isBlank()) continue;
-            if (y + 9 > columnLimit) {
-                column++;
-                x = 4 + column * columnStep;
-                y = 4;
-            }
-            // Keep text within the screen instead of drawing a third overflowing column.
-            if (x >= g.guiWidth() - 100) break;
-            int color = module.name.endsWith("alert") ? 0xFFFF5555 : WHITE;
-            g.text(mc.font, line, x, y, color, true);
-            y += 10;
+            lines.add(line);
+            colors.add(module.name.endsWith("alert") ? 0xFFFF5555 : WHITE);
         }
-
+        int bottomReserve = enabled("Keystrokes") ? 118 : 12;
+        int rowsPerColumn = Math.max(1, (g.guiHeight() - bottomReserve - 8) / 10);
+        int columnWidth = Math.max(48, (g.guiWidth() - 16) / 3);
+        int columnStep = columnWidth + 8;
+        for (int i = 0; i < lines.size(); i++) {
+            int column = i / rowsPerColumn;
+            if (column >= 3) break;
+            String line = lines.get(i);
+            int maxTextWidth = columnWidth - 4;
+            if (mc.font.width(line) > maxTextWidth) {
+                while (!line.isEmpty() && mc.font.width(line + "...") > maxTextWidth) {
+                    line = line.substring(0, line.length() - 1);
+                }
+                line += "...";
+            }
+            int x = 4 + column * columnStep;
+            int y = 4 + (i % rowsPerColumn) * 10;
+            g.text(mc.font, line, x, y, colors.get(i), true);
+        }
         drawArmor(g, mc);
         drawKeystrokes(g, mc);
         if (enabled("CPS")) {
@@ -95,11 +103,10 @@ public class NovaClient implements ClientModInitializer {
                 EquipmentSlot.FEET, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
         String[] names = {"Helmet durability", "Chestplate durability", "Leggings durability",
                 "Boots durability", "Main hand durability", "Offhand durability"};
-        boolean showAll = enabled("Armor points");
         int visible = 0;
         for (int i = 0; i < slots.length; i++) {
             ItemStack stack = mc.player.getItemBySlot(slots[i]);
-            if (((i < 4 && showAll) || enabled(names[i])) && stack.isDamageableItem()) visible++;
+            if (enabled(names[i]) && stack.isDamageableItem()) visible++;
         }
 
         if (visible > 0) {
@@ -107,7 +114,7 @@ public class NovaClient implements ClientModInitializer {
             int y = 5;
             for (int i = 0; i < slots.length; i++) {
                 ItemStack stack = mc.player.getItemBySlot(slots[i]);
-                if (!((i < 4 && showAll) || enabled(names[i])) || !stack.isDamageableItem()) continue;
+                if (!enabled(names[i]) || !stack.isDamageableItem()) continue;
                 g.item(stack, x, y, 0);
                 if (stack.isDamageableItem()) {
                     int remaining = stack.getMaxDamage() - stack.getDamageValue();
@@ -118,11 +125,7 @@ public class NovaClient implements ClientModInitializer {
                 x += 24;
             }
         }
-        // Armor points is a separate vanilla-style readout, including when no armor is equipped.
-        if (showAll) {
-            String armor = "Armor " + mc.player.getArmorValue();
-            g.text(mc.font, armor, g.guiWidth() - mc.font.width(armor) - 4, 38, WHITE, true);
-        }
+
     }
 
     /** Standard compact WASD / mouse / space keystrokes display. */
