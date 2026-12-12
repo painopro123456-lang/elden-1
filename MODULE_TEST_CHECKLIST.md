@@ -94,7 +94,7 @@ Test in Minecraft Java 26.2 with Fabric Loader 0.19.5 and Fabric API 0.161.1+26.
 ## Additional player state HUDs (20)
 
 - [ ] Absorption — current absorption health.
-- [ ] Exhaustion — current food exhaustion.
+- [ ] World time — current in-game time.
 - [ ] On ground — indicates grounded or airborne state.
 - [ ] Sprinting — indicates whether sprinting.
 - [ ] Sneaking — indicates whether sneaking.
