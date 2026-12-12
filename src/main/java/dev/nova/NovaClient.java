@@ -45,11 +45,10 @@ public class NovaClient implements ClientModInitializer {
     private static void hud(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
-        if (mc.gui.screen() == null) Clicks.poll(mc);
-
         // Traditional client info HUD: plain shadowed text, no cards or dashboard panels.
         int column = 0, x = 4, y = 4;
-        int columnLimit = Math.max(10, g.guiHeight() - 120);
+        int bottomReserve = enabled("Keystrokes") ? 118 : 12;
+        int columnLimit = Math.max(10, g.guiHeight() - bottomReserve);
         int columnStep = Math.max(120, g.guiWidth() / 3);
         for (Module module : Modules.ALL) {
             if (!module.enabled || isDrawnSeparately(module.name)) continue;
