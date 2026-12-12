@@ -32,29 +32,20 @@ public class NovaScreen extends Screen {
             int tx = tileX(i), ty = tileY(i), tw = tileW();
             g.fill(tx, ty, tx + tw, ty + TILE_H, 0xFF1A2744);
             String name = m.name;
-            g.text(font, mark(name), tx + 5, ty + 5, 0xFF7186A8, false);
-            int split = name.length();
-            while (split > 0 && font.width(name.substring(0, split)) > tw - 8) {
-                split = name.lastIndexOf(' ', split - 1);
-                if (split < 0) { split = name.length(); break; }
+            // Plain, readable module tiles: no decorative initials or invented icons.
+            int textY = ty + 9;
+            String shown = name;
+            while (!shown.isEmpty() && font.width(shown) > tw - 16) {
+                shown = shown.substring(0, shown.length() - 1);
             }
-            if (split < name.length() && split > 0) {
-                g.centeredText(font, name.substring(0, split), tx + tw / 2, ty + 5, 0xFFFFFFFF);
-                g.centeredText(font, name.substring(split + 1), tx + tw / 2, ty + 16, 0xFFFFFFFF);
-            } else {
-                g.centeredText(font, name, tx + tw / 2, ty + 10, 0xFFFFFFFF);
-            }
+            if (!shown.equals(name)) shown = shown.length() > 2 ? shown.substring(0, shown.length() - 2) + ".." : shown;
+            g.text(font, shown, tx + 8, textY, 0xFFFFFFFF, true);
             g.fill(tx, ty + TILE_H - 16, tx + tw, ty + TILE_H, m.enabled ? 0xFF287FC1 : 0xFF35446A);
             g.centeredText(font, m.enabled ? "ON" : "OFF", tx + tw / 2, ty + TILE_H - 12, 0xFFFFFFFF);
         }
         g.disableScissor();
     }
 
-    private String mark(String name) {
-        String[] words = name.split(" ");
-        if (words.length == 1) return words[0].substring(0, 1).toUpperCase();
-        return (words[0].substring(0, 1) + words[1].substring(0, 1)).toUpperCase();
-    }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
