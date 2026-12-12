@@ -1,23 +1,14 @@
-# NOVA Mod Menu
+# NOVA Fabric Mod Menu — Minecraft 26.2
 
-This repository now contains the standalone NOVA Fabric in-game mod menu project.
+This repository replaces the previous contents of `elden-1` with the submitted NOVA Fabric client project.
 
-- Minecraft: 1.21.4
-- Fabric Loader: 0.16.10+
-- Fabric API: 0.119.2+1.21.4
-- Java: 21
-- Menu key: Right Shift
-- 182 registered modules across HUD, Info, Visual, Movement, and Utility.
+- Minecraft Java: 26.2
+- Java: 25
+- Fabric Loader: 0.19.5
+- Fabric API: 0.161.1+26.2
+- Fabric Loom: 1.17.21
+- Gradle: 9.5.1
 
-The complete source project is stored in `NOVA-Mod-Menu-source.zip.xz`. Extract it with:
+The complete source project is in [nova-mod-menu-26.2.zip](./nova-mod-menu-26.2.zip). GitHub Actions extracts it, compiles it, and publishes the JAR as the `nova-jar` artifact.
 
-```bash
-xz -dc NOVA-Mod-Menu-source.zip.xz > NOVA-Mod-Menu-source.zip
-unzip NOVA-Mod-Menu-source.zip
-cd nova-mod-menu
-gradle build
-```
-
-GitHub Actions automatically builds the Fabric JAR on each push and uploads it as the **NOVA-Mod-Menu** workflow artifact. The workflow runs the module-coverage validation before compiling.
-
-**Build status:** the source coverage check has passed locally. The actual Fabric compilation has not yet been verified; use the latest Actions run to confirm the JAR build.
+The submitted source currently defines 55 modules (12 base modules and 43 HUD/information modules). No module is deleted or replaced to make the build pass. A green build proves compilation and packaging, not full in-game behavior; use the checklist for manual tests.
