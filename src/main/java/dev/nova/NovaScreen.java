@@ -26,6 +26,10 @@ public class NovaScreen extends Screen {
         g.text(font, "NOVA", x + 10, y + 7, 0xFF5AB4FF, true);
         String count = Modules.ALL.size() + " MODULES  |  CLICK TO TOGGLE";
         g.text(font, count, x + 10, y + 19, 0xFF9AAAC4, true);
+        int editX = x + w - 88;
+        int editY = y + 5;
+        g.fill(editX, editY, editX + 78, editY + 20, 0xFF24476B);
+        g.centeredText(font, "EDIT HUD", editX + 39, editY + 6, 0xFFFFFFFF);
         g.enableScissor(x, y + HEADER, x + w, y + h - GAP);
         for (int i = 0; i < Modules.ALL.size(); i++) {
             Module m = Modules.ALL.get(i);
@@ -49,6 +53,13 @@ public class NovaScreen extends Screen {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
+        int editX = left() + panelW() - 88;
+        int editY = top() + 5;
+        if (event.button() == 0 && mx >= editX && mx <= editX + 78
+                && my >= editY && my <= editY + 20) {
+            minecraft.setScreen(new HudEditorScreen());
+            return true;
+        }
         if (event.button() == 0 && my >= top() + HEADER && my < top() + panelH() - GAP) {
             for (int i = 0; i < Modules.ALL.size(); i++) {
                 if (mx >= tileX(i) && mx < tileX(i) + tileW() && my >= tileY(i) && my < tileY(i) + TILE_H) {
