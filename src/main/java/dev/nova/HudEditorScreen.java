@@ -58,10 +58,10 @@ public final class HudEditorScreen extends Screen {
 
     private int[] bounds(String id) {
         return switch (id) {
-            case "array" -> new int[]{width - 178 + HudLayout.x(id), HudLayout.y(id), 166, 54};
-            case "armor" -> new int[]{width - 154 + HudLayout.x(id), HudLayout.y(id), 142, 30};
-            case "keystrokes" -> new int[]{8 + HudLayout.x(id), height - 122 + HudLayout.y(id), 100, 112};
-            case "cps" -> new int[]{8 + HudLayout.x(id), height - 135 + HudLayout.y(id), 54, 18};
+            case "array" -> new int[]{width - 178 + HudLayout.x(id), 38 + HudLayout.y(id), 166, 48};
+            case "armor" -> new int[]{width - 154 + HudLayout.x(id), 96 + HudLayout.y(id), 142, 30};
+            case "keystrokes" -> new int[]{8 + HudLayout.x(id), height - 126 + HudLayout.y(id), 100, 112};
+            case "cps" -> new int[]{8 + HudLayout.x(id), height - 148 + HudLayout.y(id), 54, 16};
             default -> new int[]{0, 0, 0, 0};
         };
     }
@@ -74,8 +74,10 @@ public final class HudEditorScreen extends Screen {
                 if (event.x() >= b[0] && event.x() <= b[0] + b[2]
                         && event.y() >= b[1] && event.y() <= b[1] + b[3]) {
                     dragging = id;
-                    lastX = (int) event.x();
-                    lastY = (int) event.y();
+                    startMouseX = (int) event.x();
+                    startMouseY = (int) event.y();
+                    startOffsetX = HudLayout.x(id);
+                    startOffsetY = HudLayout.y(id);
                     return true;
                 }
             }
@@ -85,9 +87,8 @@ public final class HudEditorScreen extends Screen {
 
     @Override public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (dragging != null && event.button() == 0) {
-            HudLayout.move(dragging, dx, dy);
-            lastX = (int) event.x();
-            lastY = (int) event.y();
+            HudLayout.set(dragging, startOffsetX + (int) Math.round(event.x() - startMouseX),
+                    startOffsetY + (int) Math.round(event.y() - startMouseY));
             return true;
         }
         return super.mouseDragged(event, dx, dy);
