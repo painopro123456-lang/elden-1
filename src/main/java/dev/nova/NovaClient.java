@@ -14,11 +14,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
 
 public class NovaClient implements ClientModInitializer {
-    private static final int TEXT = 0xFFFFFFFF;
-    private static final int BACK = 0x99000000;
-    private static final int ACCENT = 0xFF55AAFF;
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final int SHADOW = 0xFF202020;
+    private static final int KEY_IDLE = 0x99000000;
+    private static final int KEY_DOWN = 0xCC287FC1;
 
     @Override public void onInitializeClient() {
         Config.load(Minecraft.getInstance());
@@ -45,84 +47,97 @@ public class NovaClient implements ClientModInitializer {
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
         Clicks.poll(mc);
 
-        int left = 4, y = 4;
+        // Traditional client info HUD: plain shadowed text, no cards or dashboard panels.
+        int x = 4, y = 4;
         for (Module module : Modules.ALL) {
-            if (!module.enabled || isSpecialHud(module.name)) continue;
+            if (!module.enabled || isDrawnSeparately(module.name)) continue;
             String line = module.hudText(mc);
             if (line == null || line.isBlank()) continue;
-            int width = mc.font.width(line);
-            g.fill(left, y, left + width + 8, y + 13, BACK);
-            g.fill(left, y, left + 2, y + 13, ACCENT);
-            g.text(mc.font, line, left + 5, y + 3, TEXT, true);
-            y += 15;
+            int color = module.name.endsWith("alert") ? 0xFFFF5555 : WHITE;
+            g.text(mc.font, line, x, y, color, true);
+            y += 10;
         }
 
         drawArmor(g, mc);
         drawKeystrokes(g, mc);
+        if (enabled("CPS")) {
+            String cps = Clicks.text();
+            g.text(mc.font, cps, 8, g.guiHeight() - (enabled("Keystrokes") ? 17 : 12), WHITE, true);
+        }
     }
 
-    private static boolean isSpecialHud(String name) {
-        return name.equals("Keystrokes") || name.equals("Armor points")
+    private static boolean isDrawnSeparately(String name) {
+        return name.equals("CPS") || name.equals("Keystrokes") || name.equals("Armor points")
                 || name.equals("Helmet durability") || name.equals("Chestplate durability")
                 || name.equals("Leggings durability") || name.equals("Boots durability")
                 || name.equals("Main hand durability") || name.equals("Offhand durability");
     }
 
-    /** Compact vanilla-item row: real equipped stacks, icons and durability. */
+    /** Familiar ArmorStatus layout: vanilla item icons with remaining durability below. */
     private static void drawArmor(GuiGraphicsExtractor g, Minecraft mc) {
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
                 EquipmentSlot.FEET, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
-        String[] modules = {"Helmet durability", "Chestplate durability", "Leggings durability",
+        String[] names = {"Helmet durability", "Chestplate durability", "Leggings durability",
                 "Boots durability", "Main hand durability", "Offhand durability"};
-        int count = 0;
-        for (String name : modules) if (enabled(name)) count++;
-        if (count == 0) return;
+        boolean showAll = enabled("Armor points");
+        int visible = 0;
+        for (int i = 0; i < slots.length; i++) {
+            ItemStack stack = mc.player.getItemBySlot(slots[i]);
+            if ((showAll || enabled(names[i])) && !stack.isEmpty()) visible++;
+        }
+        if (visible == 0) return;
 
-        int x = g.guiWidth() - count * 24 - 5;
+        int x = g.guiWidth() - visible * 24 - 4;
         int y = 5;
         for (int i = 0; i < slots.length; i++) {
-            if (!enabled(modules[i])) continue;
             ItemStack stack = mc.player.getItemBySlot(slots[i]);
-            if (stack.isEmpty()) continue;
+            if ((!showAll && !enabled(names[i])) || stack.isEmpty()) continue;
             g.item(stack, x, y, 0);
             if (stack.isDamageableItem()) {
                 int remaining = stack.getMaxDamage() - stack.getDamageValue();
-                int pct = remaining * 100 / stack.getMaxDamage();
-                int color = pct <= 10 ? 0xFFFF5555 : pct <= 30 ? 0xFFFFCC55 : TEXT;
-                String value = Integer.toString(remaining);
-                g.centeredText(mc.font, value, x + 8, y + 18, color);
+                int percent = remaining * 100 / stack.getMaxDamage();
+                int color = percent <= 10 ? 0xFFFF5555 : percent <= 30 ? 0xFFFFCC55 : WHITE;
+                g.centeredText(mc.font, Integer.toString(remaining), x + 8, y + 18, color);
+            } else {
+                g.centeredText(mc.font, Integer.toString(stack.getCount()), x + 8, y + 18, WHITE);
             }
             x += 24;
         }
     }
 
-    /** Familiar WASD + jump key display, with pressed keys highlighted. */
+    /** Standard compact WASD / mouse / space keystrokes display. */
     private static void drawKeystrokes(GuiGraphicsExtractor g, Minecraft mc) {
         if (!enabled("Keystrokes")) return;
-        int x = 8, y = g.guiHeight() - 83, size = 20, gap = 2;
+        int x = 8, y = g.guiHeight() - 105, size = 22, gap = 2;
         KeyMapping[] keys = {mc.options.keyUp, mc.options.keyLeft, mc.options.keyDown,
                 mc.options.keyRight, mc.options.keyJump};
-        String[] labels = {"W", "A", "S", "D", "J"};
-        int[] positions = {1, 0, 1, 2, 1};
+        String[] labels = {"W", "A", "S", "D", "SPACE"};
+        int[] columns = {1, 0, 1, 2, 0};
         int[] rows = {0, 1, 1, 1, 2};
         for (int i = 0; i < keys.length; i++) {
-            int bx = x + positions[i] * (size + gap);
+            int width = i == 4 ? size * 3 + gap * 2 : size;
+            int bx = x + columns[i] * (size + gap);
             int by = y + rows[i] * (size + gap);
-            boolean down = keys[i].isDown();
-            g.fill(bx, by, bx + size, by + size, down ? 0xCC2678B8 : BACK);
-            g.fill(bx, by, bx + size, by + 1, down ? ACCENT : 0x88777777);
-            g.centeredText(mc.font, labels[i], bx + size / 2, by + 6, TEXT);
+            drawKey(g, mc, labels[i], bx, by, width, size, keys[i].isDown());
         }
-        int cpsY = y + 3 * (size + gap);
-        String cps = Clicks.text();
-        g.fill(x, cpsY, x + 3 * size + 2 * gap, cpsY + 13, BACK);
-        g.centeredText(mc.font, cps, x + (3 * size + 2 * gap) / 2, cpsY + 3, TEXT);
+
+        int mouseY = y + 3 * (size + gap);
+        long window = mc.getWindow().handle();
+        drawKey(g, mc, "LMB", x, mouseY, size * 2 + gap, size,
+                GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS);
+        drawKey(g, mc, "RMB", x + size * 2 + gap * 2, mouseY, size * 2 + gap, size,
+                GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS);
+    }
+
+    private static void drawKey(GuiGraphicsExtractor g, Minecraft mc, String label,
+                                int x, int y, int width, int height, boolean pressed) {
+        g.fill(x, y, x + width, y + height, pressed ? KEY_DOWN : KEY_IDLE);
+        g.fill(x, y, x + width, y + 1, pressed ? 0xFF70C7FF : 0x88777777);
+        g.centeredText(mc.font, label, x + width / 2, y + 7, WHITE);
     }
 
     private static boolean enabled(String name) {
-        for (Module module : Modules.ALL) {
-            if (module.name.equals(name)) return module.enabled;
-        }
+        for (Module module : Modules.ALL) if (module.name.equals(name)) return module.enabled;
         return false;
     }
 }
