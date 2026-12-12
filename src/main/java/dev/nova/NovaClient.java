@@ -91,7 +91,9 @@ public class NovaClient implements ClientModInitializer {
     }
 
     private static boolean isDrawnSeparately(String name) {
-        return name.equals("CPS") || name.equals("Keystrokes") || name.equals("Armor points")
+        // Armor points is a normal compact text readout. Only the actual
+        // equipment durability modules use the icon-and-number ArmorStatus layout.
+        return name.equals("CPS") || name.equals("Keystrokes")
                 || name.equals("Helmet durability") || name.equals("Chestplate durability")
                 || name.equals("Leggings durability") || name.equals("Boots durability")
                 || name.equals("Main hand durability") || name.equals("Offhand durability");
