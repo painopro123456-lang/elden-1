@@ -136,7 +136,7 @@ public final class HudModules {
 
         // Player state readouts.
         add("Absorption", mc -> "Absorption %.1f".formatted(mc.player.getAbsorptionAmount()));
-        add("World time", mc -> { long t = mc.level.getDayTime() % 24000; return "World time %02d:%02d".formatted((t / 1000 + 6) % 24, (t % 1000) * 60 / 1000); });
+        add("Attack strength", mc -> "Attack %.0f%%".formatted(mc.player.getAttackStrengthScale(0.5F) * 100));
         add("On ground", mc -> mc.player.onGround() ? "On ground" : "Airborne");
         add("Sprinting", mc -> mc.player.isSprinting() ? "Sprinting" : "Not sprinting");
         add("Sneaking", mc -> mc.player.isCrouching() ? "Sneaking" : "Not sneaking");
