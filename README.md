@@ -1,14 +1,36 @@
-# NOVA Fabric Mod Menu — Minecraft 26.2
+# NOVA Fabric Mod Menu
 
-This repository replaces the previous contents of `elden-1` with the submitted NOVA Fabric client project.
+A client-side Fabric mod menu for **Minecraft Java 26.2**.
 
-- Minecraft Java: 26.2
-- Java: 25
-- Fabric Loader: 0.19.5
-- Fabric API: 0.161.1+26.2
-- Fabric Loom: 1.17.21
-- Gradle: 9.5.1
+## Build target
 
-The complete source project is in [nova-mod-menu-26.2.zip](./nova-mod-menu-26.2.zip). GitHub Actions extracts it, compiles it, and publishes the JAR as the `nova-jar` artifact.
+- Minecraft: `26.2`
+- Java: `25`
+- Fabric Loader: `0.19.5`
+- Fabric API: `0.161.1+26.2`
+- Fabric Loom: `1.17.21`
+- Gradle: `9.5.1`
 
-The submitted source currently defines 55 modules (12 base modules and 43 HUD/information modules). No module is deleted or replaced to make the build pass. A green build proves compilation and packaging, not full in-game behavior; use the checklist for manual tests.
+The versions above are pinned to published Fabric/Minecraft releases. GitHub Actions compiles the project and uploads the resulting JAR as the `nova-jar` artifact.
+
+## Controls
+
+- **Right Shift** — open/close the NOVA menu.
+- **Click a tile** — toggle a module.
+- **C** — hold to activate Zoom while the Zoom module is enabled.
+
+The source currently registers 55 modules: 12 base modules and 43 HUD/information modules. The list is generated from `Modules.ALL` and `HudModules`; no module is removed or replaced to make the build pass.
+
+## Build locally
+
+Use JDK 25 and Gradle 9.5.1:
+
+```sh
+gradle --no-daemon clean build
+```
+
+The JAR is written to `build/libs/`.
+
+## Testing
+
+Use [MODULE_TEST_CHECKLIST.md](MODULE_TEST_CHECKLIST.md) to test every registered module in-game. A successful Actions build confirms compilation and packaging, not that every feature has been verified in a live Minecraft client.

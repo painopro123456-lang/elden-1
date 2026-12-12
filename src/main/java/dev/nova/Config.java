@@ -1,0 +1,42 @@
+package dev.nova;
+
+import dev.nova.module.Module;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+
+public final class Config {
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("nova.properties");
+
+    public static void load(Minecraft mc) {
+        if (!Files.exists(FILE)) return;
+        var p = new Properties();
+        try (var in = Files.newInputStream(FILE)) {
+            p.load(in);
+        } catch (IOException e) {
+            System.err.println("Nova: could not load config: " + e);
+        }
+        for (Module m : Modules.ALL) {
+            m.enabled = Boolean.parseBoolean(p.getProperty(m.name, "false"));
+            if (m.enabled) m.onEnable(mc);
+        }
+    }
+    public static void save() {
+        var p = new Properties();
+        for (Module m : Modules.ALL) p.setProperty(m.name, String.valueOf(m.enabled));
+        try {
+            Files.createDirectories(FILE.getParent());
+        } catch (IOException e) {
+            System.err.println("Nova: could not create config directory: " + e);
+            return;
+        }
+        try (var out = Files.newOutputStream(FILE)) {
+            p.store(out, "Nova");
+        } catch (IOException e) {
+            System.err.println("Nova: could not save config: " + e);
+        }
+    }
+}

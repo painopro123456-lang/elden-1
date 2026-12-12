@@ -1,0 +1,61 @@
+package dev.nova;
+
+import dev.nova.module.Module;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+public class NovaScreen extends Screen {
+    private static final int COLS = 4, TILE_H = 46, GAP = 6, HEADER = 30;
+    private int scroll;
+
+    public NovaScreen() { super(Component.literal("Nova")); }
+
+    private int panelW() { return Math.min(400, width - 20); }
+    private int panelH() { return Math.min(230, height - 20); }
+    private int left() { return (width - panelW()) / 2; }
+    private int top() { return (height - panelH()) / 2; }
+    private int tileW() { return (panelW() - GAP * (COLS + 1)) / COLS; }
+    private int tileX(int i) { return left() + GAP + (i % COLS) * (tileW() + GAP); }
+    private int tileY(int i) { return top() + HEADER + (i / COLS) * (TILE_H + GAP) - scroll; }
+
+    @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        int x = left(), y = top(), w = panelW(), h = panelH();
+        g.fill(x, y, x + w, y + h, 0xF0111A2E);
+        g.text(font, "NOVA", x + 10, y + 11, 0xFF5AB4FF, true);
+        g.enableScissor(x, y + HEADER, x + w, y + h - GAP);
+        for (int i = 0; i < Modules.ALL.size(); i++) {
+            Module m = Modules.ALL.get(i);
+            int tx = tileX(i), ty = tileY(i), tw = tileW();
+            g.fill(tx, ty, tx + tw, ty + TILE_H, 0xFF1A2744);
+            g.centeredText(font, m.name, tx + tw / 2, ty + 10, 0xFFFFFFFF);
+            g.fill(tx, ty + TILE_H - 16, tx + tw, ty + TILE_H, m.enabled ? 0xFF2E9E62 : 0xFF35446A);
+            g.centeredText(font, m.enabled ? "Enabled" : "Disabled", tx + tw / 2, ty + TILE_H - 12, 0xFFFFFFFF);
+        }
+        g.disableScissor();
+    }
+
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x(), my = event.y();
+        if (event.button() == 0 && my >= top() + HEADER && my < top() + panelH() - GAP) {
+            for (int i = 0; i < Modules.ALL.size(); i++) {
+                if (mx >= tileX(i) && mx < tileX(i) + tileW() && my >= tileY(i) && my < tileY(i) + TILE_H) {
+                    Modules.ALL.get(i).toggle(minecraft);
+                    Config.save();
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        int rows = (Modules.ALL.size() + COLS - 1) / COLS;
+        int max = Math.max(0, rows * (TILE_H + GAP) - (panelH() - HEADER - GAP));
+        scroll = Math.clamp(scroll - (int) (scrollY * 20), 0, max);
+        return true;
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
+}

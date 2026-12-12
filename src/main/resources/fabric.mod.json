@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "nova",
+  "version": "0.1.0",
+  "name": "Nova",
+  "description": "Nova mod menu",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.nova.NovaClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "nova.mixins.json"
+  ]
+}

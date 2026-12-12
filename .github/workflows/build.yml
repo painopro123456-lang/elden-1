@@ -1,10 +1,5 @@
-name: NOVA Minecraft 26.2 build
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-permissions:
-  contents: read
+name: build
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,12 +12,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.5.1'
-      - name: Extract submitted project
-        run: unzip -q nova-mod-menu-26.2.zip -d nova-project
-      - name: Compile and package
-        run: gradle --no-daemon -p nova-project clean build
+      - run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
           name: nova-jar
-          path: nova-project/build/libs/*.jar
-          if-no-files-found: error
+          path: build/libs/*.jar
