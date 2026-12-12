@@ -9,9 +9,19 @@ public abstract class Module {
     protected Module(String name) { this.name = name; }
 
     public void toggle(Minecraft mc) {
-        enabled = !enabled;
-        if (enabled) onEnable(mc);
-        else onDisable(mc);
+        if (enabled) {
+            enabled = false;
+            onDisable(mc);
+            return;
+        }
+        enabled = true;
+        try {
+            onEnable(mc);
+        } catch (RuntimeException error) {
+            enabled = false;
+            try { onDisable(mc); } catch (RuntimeException ignored) {}
+            System.err.println("Nova: could not enable '" + name + "': " + error);
+        }
     }
     public void onEnable(Minecraft mc) {}
     public void onTick(Minecraft mc) {}
