@@ -48,16 +48,20 @@ public class NovaClient implements ClientModInitializer {
         if (mc.gui.screen() == null) Clicks.poll(mc);
 
         // Traditional client info HUD: plain shadowed text, no cards or dashboard panels.
-        int x = 4, y = 4;
+        int column = 0, x = 4, y = 4;
         int columnLimit = Math.max(10, g.guiHeight() - 120);
+        int columnStep = Math.max(120, g.guiWidth() / 3);
         for (Module module : Modules.ALL) {
             if (!module.enabled || isDrawnSeparately(module.name)) continue;
             String line = module.hudText(mc);
             if (line == null || line.isBlank()) continue;
             if (y + 9 > columnLimit) {
-                x = Math.max(4, g.guiWidth() / 2);
+                column++;
+                x = 4 + column * columnStep;
                 y = 4;
             }
+            // Keep text within the screen instead of drawing a third overflowing column.
+            if (x >= g.guiWidth() - 100) break;
             int color = module.name.endsWith("alert") ? 0xFFFF5555 : WHITE;
             g.text(mc.font, line, x, y, color, true);
             y += 10;
@@ -90,23 +94,29 @@ public class NovaClient implements ClientModInitializer {
             ItemStack stack = mc.player.getItemBySlot(slots[i]);
             if (((i < 4 && showAll) || enabled(names[i])) && !stack.isEmpty()) visible++;
         }
-        if (visible == 0) return;
 
-        int x = g.guiWidth() - visible * 24 - 4;
-        int y = 5;
-        for (int i = 0; i < slots.length; i++) {
-            ItemStack stack = mc.player.getItemBySlot(slots[i]);
-            if (!((i < 4 && showAll) || enabled(names[i])) || stack.isEmpty()) continue;
-            g.item(stack, x, y, 0);
-            if (stack.isDamageableItem()) {
-                int remaining = stack.getMaxDamage() - stack.getDamageValue();
-                int percent = remaining * 100 / stack.getMaxDamage();
-                int color = percent <= 10 ? 0xFFFF5555 : percent <= 30 ? 0xFFFFCC55 : WHITE;
-                g.centeredText(mc.font, Integer.toString(remaining), x + 8, y + 18, color);
-            } else {
-                g.centeredText(mc.font, Integer.toString(stack.getCount()), x + 8, y + 18, WHITE);
+        if (visible > 0) {
+            int x = g.guiWidth() - visible * 24 - 4;
+            int y = 5;
+            for (int i = 0; i < slots.length; i++) {
+                ItemStack stack = mc.player.getItemBySlot(slots[i]);
+                if (!((i < 4 && showAll) || enabled(names[i])) || stack.isEmpty()) continue;
+                g.item(stack, x, y, 0);
+                if (stack.isDamageableItem()) {
+                    int remaining = stack.getMaxDamage() - stack.getDamageValue();
+                    int percent = remaining * 100 / stack.getMaxDamage();
+                    int color = percent <= 10 ? 0xFFFF5555 : percent <= 30 ? 0xFFFFCC55 : WHITE;
+                    g.centeredText(mc.font, Integer.toString(remaining), x + 8, y + 18, color);
+                } else {
+                    g.centeredText(mc.font, Integer.toString(stack.getCount()), x + 8, y + 18, WHITE);
+                }
+                x += 24;
             }
-            x += 24;
+        }
+        // Armor points is a separate vanilla-style readout, including when no armor is equipped.
+        if (showAll) {
+            String armor = "Armor " + mc.player.getArmorValue();
+            g.text(mc.font, armor, g.guiWidth() - mc.font.width(armor) - 4, 38, WHITE, true);
         }
     }
 
