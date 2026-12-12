@@ -1,19 +1,13 @@
 package dev.nova.module;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.Function;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
-/**
- * Toggle-mode wrapper for vanilla sprint and sneak bindings.
- * A physical press flips the stored state; releasing the physical key does
- * not immediately undo it. Disabling the module always releases the mapping.
- */
+/** Toggle-mode wrapper for vanilla sprint and sneak bindings. */
 public class ToggleKeyModule extends Module {
     private final Function<Minecraft, KeyMapping> key;
     private boolean toggled;
-    private boolean wasPhysicallyDown;
 
     public ToggleKeyModule(String name, Function<Minecraft, KeyMapping> key) {
         super(name);
@@ -24,30 +18,21 @@ public class ToggleKeyModule extends Module {
         KeyMapping mapping = key.apply(mc);
         if (mc.gui.screen() != null || !mc.isWindowActive()) {
             mapping.setDown(false);
-            wasPhysicallyDown = false;
             return;
         }
-
-        int code = mapping.getKey().getValue();
-        boolean physicallyDown = code >= 0
-                && InputConstants.isKeyDown(mc.getWindow(), code);
-
-        if (physicallyDown && !wasPhysicallyDown) {
-            toggled = !toggled;
-        }
-        wasPhysicallyDown = physicallyDown;
+        // KeyMapping queues physical presses, so this catches a tap even when
+        // the key is released before the next client tick.
+        while (mapping.consumeClick()) toggled = !toggled;
         mapping.setDown(toggled);
     }
 
     @Override public void onEnable(Minecraft mc) {
         toggled = false;
-        wasPhysicallyDown = false;
         key.apply(mc).setDown(false);
     }
 
     @Override public void onDisable(Minecraft mc) {
         toggled = false;
-        wasPhysicallyDown = false;
         key.apply(mc).setDown(false);
     }
 }
