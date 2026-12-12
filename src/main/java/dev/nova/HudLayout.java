@@ -14,10 +14,10 @@ public final class HudLayout {
     public static int x(String id) { return X[index(id)]; }
     public static int y(String id) { return Y[index(id)]; }
 
-    public static void move(String id, double dx, double dy) {
+    public static void set(String id, int x, int y) {
         int i = index(id);
-        X[i] = Math.round((X[i] + (float) dx) / GRID) * GRID;
-        Y[i] = Math.round((Y[i] + (float) dy) / GRID) * GRID;
+        X[i] = Math.round((float) x / GRID) * GRID;
+        Y[i] = Math.round((float) y / GRID) * GRID;
     }
 
     public static void load(Properties properties) {
