@@ -62,7 +62,8 @@ public class NovaClient implements ClientModInitializer {
     private static void hud(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
-        // Compact text HUD with fixed-width columns and safe truncation.
+        // Traditional client array-list: right-aligned, stacked readouts.
+        // A second column is added only when the first reaches the available height.
         java.util.List<String> lines = new java.util.ArrayList<>();
         java.util.List<Integer> colors = new java.util.ArrayList<>();
         for (Module module : Modules.ALL) {
@@ -70,32 +71,31 @@ public class NovaClient implements ClientModInitializer {
             String line = module.hudText(mc);
             if (line == null || line.isBlank()) continue;
             lines.add(line);
-            colors.add(module.name.endsWith("alert") ? 0xFFFF5555 : WHITE);
+            colors.add(module.name.toLowerCase(java.util.Locale.ROOT).contains("alert")
+                    ? 0xFFFF6666 : WHITE);
         }
-        int bottomReserve = enabled("Keystrokes") ? 118 : 12;
-        // A familiar compact client array-list: up to four readable columns.
-        // Column count is based on screen width, not the number of vertical rows,
-        // so enabling many HUDs cannot create dozens of off-screen columns.
-        int availableWidth = Math.max(120, g.guiWidth() - 16);
-        int maxColumns = Math.max(1, Math.min(4, availableWidth / 128));
-        int columns = Math.min(Math.max(1, lines.size()), maxColumns);
-        int rowsPerColumn = Math.max(1, (lines.size() + columns - 1) / columns);
-        int columnWidth = Math.max(48, availableWidth / columns - 8);
-        int columnStep = columnWidth + 8;
-        int availableHeight = Math.max(10, g.guiHeight() - bottomReserve - 8);
-        int rowStep = Math.max(8, Math.min(10, availableHeight / rowsPerColumn));
+        int bottomReserve = enabled("Keystrokes") ? 118 : 8;
+        int rowHeight = mc.font.lineHeight + 2;
+        int availableHeight = Math.max(rowHeight, g.guiHeight() - bottomReserve - 8);
+        int rowsPerColumn = Math.max(1, availableHeight / rowHeight);
+        int columns = Math.max(1, (lines.size() + rowsPerColumn - 1) / rowsPerColumn);
+        int columnWidth = Math.max(110, Math.min(190, (g.guiWidth() - 16) / columns - 8));
         for (int i = 0; i < lines.size(); i++) {
             int column = i / rowsPerColumn;
+            int row = i % rowsPerColumn;
             String line = lines.get(i);
-            int maxTextWidth = columnWidth - 4;
+            int maxTextWidth = columnWidth - 8;
             if (mc.font.width(line) > maxTextWidth) {
-                while (!line.isEmpty() && mc.font.width(line + "...") > maxTextWidth) {
-                    line = line.substring(0, line.length() - 1);
+                while (!line.isEmpty() && mc.font.width("..." + line) > maxTextWidth) {
+                    line = line.substring(1);
                 }
-                line += "...";
+                line = "..." + line;
             }
-            int x = 4 + column * columnStep;
-            int y = 4 + (i % rowsPerColumn) * rowStep;
+            int textWidth = mc.font.width(line);
+            int right = g.guiWidth() - 5 - column * (columnWidth + 8);
+            int x = right - textWidth;
+            int y = 4 + row * rowHeight;
+            g.fill(x - 3, y - 2, right + 2, y + mc.font.lineHeight + 1, 0x66000000);
             g.text(mc.font, line, x, y, colors.get(i), true);
         }
         drawArmor(g, mc);
