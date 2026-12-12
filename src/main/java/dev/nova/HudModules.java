@@ -99,7 +99,7 @@ public final class HudModules {
         add("Durability alert", mc -> {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 ItemStack s = mc.player.getItemBySlot(slot);
-                if (s.isDamageableItem() && s.getMaxDamage() - s.getDamageValue() <= s.getMaxDamage() / 10) {
+                if (s.isDamageableItem() && s.getMaxDamage() - s.getDamageValue() <= Math.max(1, s.getMaxDamage() / 10)) {
                     return s.getHoverName().getString() + " is nearly broken";
                 }
             }
