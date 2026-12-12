@@ -18,7 +18,6 @@ import org.lwjgl.glfw.GLFW;
 
 public class NovaClient implements ClientModInitializer {
     private static final int WHITE = 0xFFFFFFFF;
-    private static final int SHADOW = 0xFF202020;
     private static final int KEY_IDLE = 0x99000000;
     private static final int KEY_DOWN = 0xCC287FC1;
 
@@ -63,7 +62,7 @@ public class NovaClient implements ClientModInitializer {
         }
         int bottomReserve = enabled("Keystrokes") ? 118 : 12;
         int rowsPerColumn = Math.max(1, (g.guiHeight() - bottomReserve - 8) / 10);
-        int columnWidth = Math.max(48, (g.guiWidth() - 16) / 3);
+        int columnWidth = Math.max(48, (g.guiWidth() - 32) / 3);
         int columnStep = columnWidth + 8;
         for (int i = 0; i < lines.size(); i++) {
             int column = i / rowsPerColumn;
