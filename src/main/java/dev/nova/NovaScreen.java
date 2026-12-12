@@ -23,7 +23,9 @@ public class NovaScreen extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int x = left(), y = top(), w = panelW(), h = panelH();
         g.fill(x, y, x + w, y + h, 0xF0111A2E);
-        g.text(font, "NOVA", x + 10, y + 11, 0xFF5AB4FF, true);
+        g.text(font, "NOVA", x + 10, y + 7, 0xFF5AB4FF, true);
+        String count = Modules.ALL.size() + " MODULES  |  CLICK TO TOGGLE";
+        g.text(font, count, x + 10, y + 19, 0xFF9AAAC4, true);
         g.enableScissor(x, y + HEADER, x + w, y + h - GAP);
         for (int i = 0; i < Modules.ALL.size(); i++) {
             Module m = Modules.ALL.get(i);
@@ -41,8 +43,8 @@ public class NovaScreen extends Screen {
             } else {
                 g.centeredText(font, name, tx + tw / 2, ty + 10, 0xFFFFFFFF);
             }
-            g.fill(tx, ty + TILE_H - 16, tx + tw, ty + TILE_H, m.enabled ? 0xFF2E9E62 : 0xFF35446A);
-            g.centeredText(font, m.enabled ? "Enabled" : "Disabled", tx + tw / 2, ty + TILE_H - 12, 0xFFFFFFFF);
+            g.fill(tx, ty + TILE_H - 16, tx + tw, ty + TILE_H, m.enabled ? 0xFF287FC1 : 0xFF35446A);
+            g.centeredText(font, m.enabled ? "ON" : "OFF", tx + tw / 2, ty + TILE_H - 12, 0xFFFFFFFF);
         }
         g.disableScissor();
     }
