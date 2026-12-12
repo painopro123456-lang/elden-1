@@ -19,7 +19,6 @@ public class NovaClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
             for (Module module : Modules.ALL) {
                 if (module instanceof dev.nova.module.ZoomModule zoom) zoom.restore(mc);
-                if (module instanceof dev.nova.module.FullbrightModule fullbright) fullbright.restore(mc);
             }
         });
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nova", "main"));

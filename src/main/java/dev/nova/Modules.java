@@ -1,6 +1,7 @@
 package dev.nova;
 
 import dev.nova.module.*;
+import dev.nova.module.Module;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;

@@ -17,7 +17,7 @@ public abstract class LightmapRenderStateExtractorMixin {
     @Inject(method = "extract", at = @At("TAIL"))
     private void nova$applyFullbright(LightmapRenderState state, float partialTick, CallbackInfo ci) {
         if (FullbrightModule.isActive()) {
-            state.nightVisionStrength = 1.0F;
+            state.nightVisionEffectIntensity = 1.0F;
             state.nightVisionColor = NOVA_WHITE;
         }
     }
