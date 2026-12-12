@@ -14,7 +14,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 public class NovaClient implements ClientModInitializer {
     private static final int WHITE = 0xFFFFFFFF;
@@ -31,14 +30,9 @@ public class NovaClient implements ClientModInitializer {
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nova", "main"));
         var open = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.nova.open", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, category));
-        var editHud = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.hud_editor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (open.consumeClick()) mc.gui.setScreen(new NovaScreen());
-            while (editHud.consumeClick()) {
-                if (mc.player != null) mc.gui.setScreen(new HudEditorScreen());
-            }
             if (mc.player == null) {
                 for (Module m : Modules.ALL) {
                     if (m instanceof dev.nova.module.ZoomModule zoom) zoom.restore(mc);
