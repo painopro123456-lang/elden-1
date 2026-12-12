@@ -3,7 +3,8 @@
   "package": "dev.nova.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "LightmapRenderStateExtractorMixin"
+    "LightmapRenderStateExtractorMixin",
+    "MouseHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
