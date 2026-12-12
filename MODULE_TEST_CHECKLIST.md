@@ -6,7 +6,7 @@ Test in Minecraft Java 26.2 with Fabric Loader 0.19.5 and Fabric API 0.161.1+26.
 
 - [ ] FPS — displays a changing frame-rate value.
 - [ ] Coordinates — displays the player's block X/Y/Z coordinates and updates while moving.
-- [ ] CPS — counts left and right mouse clicks over a rolling one-second window.
+- [ ] CPS — counts actual left and right mouse press events over a rolling one-second window; GUI clicks are excluded.
 - [ ] Keystrokes — reflects W/A/S/D and Space key states.
 - [ ] Ping — displays the local player's server latency; gracefully shows nothing in singleplayer.
 - [ ] Clock — displays local time in HH:mm format.
@@ -15,7 +15,7 @@ Test in Minecraft Java 26.2 with Fabric Loader 0.19.5 and Fabric API 0.161.1+26.
 - [ ] Toggle sprint — holds the vanilla sprint key while enabled and no screen is open; releases it when disabled.
 - [ ] Toggle sneak — holds the vanilla sneak key while enabled and no screen is open; releases it when disabled.
 - [ ] Zoom — holding C narrows FOV while enabled; releasing C or disabling the module restores the previous FOV.
-- [ ] Fullbright — applies client-side night vision while enabled and removes the effect when disabled.
+- [ ] Fullbright — brightens the client lightmap while enabled and restores normal lighting when disabled; does not add a potion effect.
 
 ## HUD / information modules (43)
 
