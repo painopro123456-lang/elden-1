@@ -7,16 +7,16 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class NovaScreen extends Screen {
-    private static final int COLS = 4, TILE_H = 46, GAP = 6, HEADER = 30;
+    private static final int COLS = 3, TILE_H = 46, GAP = 6, HEADER = 30;
     private int scroll;
 
     public NovaScreen() { super(Component.literal("Nova")); }
 
-    private int panelW() { return Math.min(400, width - 20); }
-    private int panelH() { return Math.min(230, height - 20); }
+    private int panelW() { return Math.max(120, Math.min(400, width - 20)); }
+    private int panelH() { return Math.max(120, Math.min(230, height - 20)); }
     private int left() { return (width - panelW()) / 2; }
     private int top() { return (height - panelH()) / 2; }
-    private int tileW() { return (panelW() - GAP * (COLS + 1)) / COLS; }
+    private int tileW() { return Math.max(1, (panelW() - GAP * (COLS + 1)) / COLS); }
     private int tileX(int i) { return left() + GAP + (i % COLS) * (tileW() + GAP); }
     private int tileY(int i) { return top() + HEADER + (i / COLS) * (TILE_H + GAP) - scroll; }
 
@@ -29,7 +29,18 @@ public class NovaScreen extends Screen {
             Module m = Modules.ALL.get(i);
             int tx = tileX(i), ty = tileY(i), tw = tileW();
             g.fill(tx, ty, tx + tw, ty + TILE_H, 0xFF1A2744);
-            g.centeredText(font, m.name, tx + tw / 2, ty + 10, 0xFFFFFFFF);
+            String name = m.name;
+            int split = name.length();
+            while (split > 0 && font.width(name.substring(0, split)) > tw - 8) {
+                split = name.lastIndexOf(' ', split - 1);
+                if (split < 0) { split = name.length(); break; }
+            }
+            if (split < name.length() && split > 0) {
+                g.centeredText(font, name.substring(0, split), tx + tw / 2, ty + 5, 0xFFFFFFFF);
+                g.centeredText(font, name.substring(split + 1), tx + tw / 2, ty + 16, 0xFFFFFFFF);
+            } else {
+                g.centeredText(font, name, tx + tw / 2, ty + 10, 0xFFFFFFFF);
+            }
             g.fill(tx, ty + TILE_H - 16, tx + tw, ty + TILE_H, m.enabled ? 0xFF2E9E62 : 0xFF35446A);
             g.centeredText(font, m.enabled ? "Enabled" : "Disabled", tx + tw / 2, ty + TILE_H - 12, 0xFFFFFFFF);
         }
