@@ -31,9 +31,14 @@ public class NovaClient implements ClientModInitializer {
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nova", "main"));
         var open = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.nova.open", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, category));
+        var editHud = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.nova.hud_editor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (open.consumeClick()) mc.gui.setScreen(new NovaScreen());
+            while (editHud.consumeClick()) {
+                if (mc.player != null) mc.gui.setScreen(new HudEditorScreen());
+            }
             if (mc.player == null) {
                 for (Module m : Modules.ALL) {
                     if (m instanceof dev.nova.module.ZoomModule zoom) zoom.restore(mc);
@@ -62,8 +67,6 @@ public class NovaClient implements ClientModInitializer {
     private static void hud(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
-        // Traditional client array-list: right-aligned, stacked readouts.
-        // A second column is added only when the first reaches the available height.
         java.util.List<String> lines = new java.util.ArrayList<>();
         java.util.List<Integer> colors = new java.util.ArrayList<>();
         for (Module module : Modules.ALL) {
@@ -86,15 +89,13 @@ public class NovaClient implements ClientModInitializer {
             String line = lines.get(i);
             int maxTextWidth = columnWidth - 8;
             if (mc.font.width(line) > maxTextWidth) {
-                while (!line.isEmpty() && mc.font.width("..." + line) > maxTextWidth) {
-                    line = line.substring(1);
-                }
+                while (!line.isEmpty() && mc.font.width("..." + line) > maxTextWidth) line = line.substring(1);
                 line = "..." + line;
             }
             int textWidth = mc.font.width(line);
-            int right = g.guiWidth() - 5 - column * (columnWidth + 8);
+            int right = g.guiWidth() - 5 - column * (columnWidth + 8) + HudLayout.x("array");
             int x = right - textWidth;
-            int y = 4 + row * rowHeight;
+            int y = 4 + row * rowHeight + HudLayout.y("array");
             g.fill(x - 3, y - 2, right + 2, y + mc.font.lineHeight + 1, 0x66000000);
             g.text(mc.font, line, x, y, colors.get(i), true);
         }
@@ -102,15 +103,12 @@ public class NovaClient implements ClientModInitializer {
         drawKeystrokes(g, mc);
         if (enabled("CPS")) {
             String cps = Clicks.text();
-            // Keep CPS above the full keystrokes widget, including mouse buttons.
-            int cpsY = enabled("Keystrokes") ? g.guiHeight() - 118 : g.guiHeight() - 12;
-            g.text(mc.font, cps, 8, cpsY, WHITE, true);
+            int cpsY = (enabled("Keystrokes") ? g.guiHeight() - 118 : g.guiHeight() - 12) + HudLayout.y("cps");
+            g.text(mc.font, cps, 8 + HudLayout.x("cps"), cpsY, WHITE, true);
         }
     }
 
     private static boolean isDrawnSeparately(String name) {
-        // Armor points is a normal compact text readout. Only the actual
-        // equipment durability modules use the icon-and-number ArmorStatus layout.
         return name.equals("CPS") || name.equals("Keystrokes")
                 || name.equals("Helmet durability") || name.equals("Chestplate durability")
                 || name.equals("Leggings durability") || name.equals("Boots durability")
@@ -128,30 +126,27 @@ public class NovaClient implements ClientModInitializer {
             ItemStack stack = mc.player.getItemBySlot(slots[i]);
             if (enabled(names[i]) && stack.isDamageableItem()) visible++;
         }
-
         if (visible > 0) {
-            int x = g.guiWidth() - visible * 24 - 4;
-            int y = 5;
+            int x = g.guiWidth() - visible * 24 - 4 + HudLayout.x("armor");
+            int y = 5 + HudLayout.y("armor");
             for (int i = 0; i < slots.length; i++) {
                 ItemStack stack = mc.player.getItemBySlot(slots[i]);
                 if (!enabled(names[i]) || !stack.isDamageableItem()) continue;
                 g.item(stack, x, y, 0);
-                if (stack.isDamageableItem()) {
-                    int remaining = stack.getMaxDamage() - stack.getDamageValue();
-                    int percent = remaining * 100 / stack.getMaxDamage();
-                    int color = percent <= 10 ? 0xFFFF5555 : percent <= 30 ? 0xFFFFCC55 : WHITE;
-                    g.centeredText(mc.font, Integer.toString(remaining), x + 8, y + 18, color);
-                }
+                int remaining = stack.getMaxDamage() - stack.getDamageValue();
+                int percent = remaining * 100 / stack.getMaxDamage();
+                int color = percent <= 10 ? 0xFFFF5555 : percent <= 30 ? 0xFFFFCC55 : WHITE;
+                g.centeredText(mc.font, Integer.toString(remaining), x + 8, y + 18, color);
                 x += 24;
             }
         }
-
     }
 
     /** Standard compact WASD / mouse / space keystrokes display. */
     private static void drawKeystrokes(GuiGraphicsExtractor g, Minecraft mc) {
         if (!enabled("Keystrokes")) return;
-        int x = 8, y = g.guiHeight() - 105, size = 22, gap = 2;
+        int x = 8 + HudLayout.x("keystrokes"), y = g.guiHeight() - 105 + HudLayout.y("keystrokes");
+        int size = 22, gap = 2;
         KeyMapping[] keys = {mc.options.keyUp, mc.options.keyLeft, mc.options.keyDown,
                 mc.options.keyRight, mc.options.keyJump};
         String[] labels = {"W", "A", "S", "D", "SPACE"};
@@ -163,7 +158,6 @@ public class NovaClient implements ClientModInitializer {
             int by = y + rows[i] * (size + gap);
             drawKey(g, mc, labels[i], bx, by, width, size, keys[i].isDown());
         }
-
         int mouseY = y + 3 * (size + gap);
         long window = mc.getWindow().handle();
         drawKey(g, mc, "LMB", x, mouseY, size * 2 + gap, size,
