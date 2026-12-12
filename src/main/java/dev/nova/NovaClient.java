@@ -62,11 +62,14 @@ public class NovaClient implements ClientModInitializer {
         }
         int bottomReserve = enabled("Keystrokes") ? 118 : 12;
         int rowsPerColumn = Math.max(1, (g.guiHeight() - bottomReserve - 8) / 10);
-        int columnWidth = Math.max(48, (g.guiWidth() - 32) / 3);
+        // Continue into as many columns as the screen needs. Never silently
+        // discard enabled modules just because a fixed three-column limit was hit.
+        int columns = Math.max(1, (lines.size() + rowsPerColumn - 1) / rowsPerColumn);
+        int availableWidth = Math.max(48, g.guiWidth() - 16);
+        int columnWidth = Math.max(48, availableWidth / columns - 8);
         int columnStep = columnWidth + 8;
         for (int i = 0; i < lines.size(); i++) {
             int column = i / rowsPerColumn;
-            if (column >= 3) break;
             String line = lines.get(i);
             int maxTextWidth = columnWidth - 4;
             if (mc.font.width(line) > maxTextWidth) {
