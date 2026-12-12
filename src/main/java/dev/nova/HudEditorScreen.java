@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 public final class HudEditorScreen extends Screen {
     private static final int GRID = 8;
     private String dragging;
-    private int lastX, lastY;
+    private int startMouseX, startMouseY, startOffsetX, startOffsetY;
 
     public HudEditorScreen() { super(Component.literal("NOVA HUD Editor")); }
 
@@ -58,10 +58,10 @@ public final class HudEditorScreen extends Screen {
 
     private int[] bounds(String id) {
         return switch (id) {
-            case "array" -> new int[]{width - 178 + HudLayout.x(id), 38 + HudLayout.y(id), 166, 48};
-            case "armor" -> new int[]{width - 154 + HudLayout.x(id), 96 + HudLayout.y(id), 142, 30};
-            case "keystrokes" -> new int[]{8 + HudLayout.x(id), height - 126 + HudLayout.y(id), 100, 112};
-            case "cps" -> new int[]{8 + HudLayout.x(id), height - 148 + HudLayout.y(id), 54, 16};
+            case "array" -> new int[]{width - 178 + HudLayout.x(id), HudLayout.y(id), 166, 54};
+            case "armor" -> new int[]{width - 154 + HudLayout.x(id), HudLayout.y(id), 142, 30};
+            case "keystrokes" -> new int[]{8 + HudLayout.x(id), height - 122 + HudLayout.y(id), 100, 112};
+            case "cps" -> new int[]{8 + HudLayout.x(id), height - 135 + HudLayout.y(id), 54, 18};
             default -> new int[]{0, 0, 0, 0};
         };
     }
