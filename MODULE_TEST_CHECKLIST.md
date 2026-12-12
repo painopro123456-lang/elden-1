@@ -1,4 +1,4 @@
-# NOVA module test checklist (55 modules)
+# NOVA module test checklist (100 modules)
 
 Test in Minecraft Java 26.2 with Fabric Loader 0.19.5 and Fabric API 0.161.1+26.2. Open the menu with Right Shift. Toggle each module and verify its HUD line or behavior. For HUD modules, test both enabled and disabled states and confirm the display disappears when disabled.
 
@@ -62,6 +62,57 @@ Test in Minecraft Java 26.2 with Fabric Loader 0.19.5 and Fabric API 0.161.1+26.
 - [ ] Low health alert — appears at or below six health points.
 - [ ] Hunger alert — appears at or below six food points.
 - [ ] Durability alert — warns when a damageable equipped item is at or below ten percent durability.
+
+## Additional inventory counters (25)
+
+- [ ] Diamond counter — counts diamonds in the player inventory.
+- [ ] Emerald counter — counts emeralds in the player inventory.
+- [ ] Gold ingot counter — counts gold ingots in the player inventory.
+- [ ] Iron ingot counter — counts iron ingots in the player inventory.
+- [ ] Netherite ingot counter — counts netherite ingots in the player inventory.
+- [ ] Netherite scrap counter — counts netherite scraps in the player inventory.
+- [ ] Lapis counter — counts lapis lazuli in the player inventory.
+- [ ] Redstone counter — counts redstone in the player inventory.
+- [ ] Coal counter — counts coal in the player inventory.
+- [ ] Copper counter — counts copper ingots in the player inventory.
+- [ ] Quartz counter — counts nether quartz in the player inventory.
+- [ ] Ancient debris counter — counts ancient debris in the player inventory.
+- [ ] Diamond block counter — counts diamond blocks in the player inventory.
+- [ ] Gold block counter — counts gold blocks in the player inventory.
+- [ ] Iron block counter — counts iron blocks in the player inventory.
+- [ ] Ender chest counter — counts ender chests in the player inventory.
+- [ ] Crafting table counter — counts crafting tables in the player inventory.
+- [ ] Anvil counter — counts anvils in the player inventory.
+- [ ] Shield counter — counts shields in the player inventory.
+- [ ] Water bucket counter — counts water buckets in the player inventory.
+- [ ] Lava bucket counter — counts lava buckets in the player inventory.
+- [ ] Bucket counter — counts empty buckets in the player inventory.
+- [ ] Trident counter — counts tridents in the player inventory.
+- [ ] Bow counter — counts bows in the player inventory.
+- [ ] Crossbow counter — counts crossbows in the player inventory.
+
+## Additional player state HUDs (20)
+
+- [ ] Absorption — current absorption health.
+- [ ] Exhaustion — current food exhaustion.
+- [ ] On ground — indicates grounded or airborne state.
+- [ ] Sprinting — indicates whether sprinting.
+- [ ] Sneaking — indicates whether sneaking.
+- [ ] Swimming — appears while swimming.
+- [ ] In water — appears while in water.
+- [ ] In lava — appears while in lava.
+- [ ] On fire — appears while burning.
+- [ ] Riding — appears while riding an entity.
+- [ ] Using item — shows the item currently being used.
+- [ ] Blocking — appears while blocking with a shield.
+- [ ] Alive — indicates whether the player is alive.
+- [ ] Creative mode — appears in Creative mode.
+- [ ] Spectator mode — appears in Spectator mode.
+- [ ] Underwater — appears while underwater.
+- [ ] Powder snow — appears while in powder snow.
+- [ ] Inside block — appears while inside a block.
+- [ ] Main hand item — shows the main-hand item name or empty state.
+- [ ] Offhand item — shows the offhand item name or empty state.
 
 ## General regression checks
 
