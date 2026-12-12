@@ -45,14 +45,19 @@ public class NovaClient implements ClientModInitializer {
     private static void hud(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
-        Clicks.poll(mc);
+        if (mc.gui.screen() == null) Clicks.poll(mc);
 
         // Traditional client info HUD: plain shadowed text, no cards or dashboard panels.
         int x = 4, y = 4;
+        int columnLimit = Math.max(10, g.guiHeight() - 120);
         for (Module module : Modules.ALL) {
             if (!module.enabled || isDrawnSeparately(module.name)) continue;
             String line = module.hudText(mc);
             if (line == null || line.isBlank()) continue;
+            if (y + 9 > columnLimit) {
+                x = Math.max(4, g.guiWidth() / 2);
+                y = 4;
+            }
             int color = module.name.endsWith("alert") ? 0xFFFF5555 : WHITE;
             g.text(mc.font, line, x, y, color, true);
             y += 10;
@@ -83,7 +88,7 @@ public class NovaClient implements ClientModInitializer {
         int visible = 0;
         for (int i = 0; i < slots.length; i++) {
             ItemStack stack = mc.player.getItemBySlot(slots[i]);
-            if ((showAll || enabled(names[i])) && !stack.isEmpty()) visible++;
+            if (((i < 4 && showAll) || enabled(names[i])) && !stack.isEmpty()) visible++;
         }
         if (visible == 0) return;
 
@@ -91,7 +96,7 @@ public class NovaClient implements ClientModInitializer {
         int y = 5;
         for (int i = 0; i < slots.length; i++) {
             ItemStack stack = mc.player.getItemBySlot(slots[i]);
-            if ((!showAll && !enabled(names[i])) || stack.isEmpty()) continue;
+            if (!((i < 4 && showAll) || enabled(names[i])) || stack.isEmpty()) continue;
             g.item(stack, x, y, 0);
             if (stack.isDamageableItem()) {
                 int remaining = stack.getMaxDamage() - stack.getDamageValue();
