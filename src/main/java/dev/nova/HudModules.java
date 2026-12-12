@@ -65,8 +65,10 @@ public final class HudModules {
         add("Elytra info", mc -> mc.player.isFallFlying() ? "Gliding, pitch %.0f".formatted(mc.player.getXRot()) : null);
 
         add("Nether coords", mc -> {
-            boolean nether = mc.level.dimension().identifier().getPath().equals("the_nether");
-            double scale = nether ? 8 : 0.125;
+            String dimension = mc.level.dimension().identifier().getPath();
+            if (!dimension.equals("overworld") && !dimension.equals("the_nether")) return null;
+            boolean nether = dimension.equals("the_nether");
+            double scale = nether ? 8.0 : 0.125;
             return (nether ? "Overworld " : "Nether ") + "X %.0f Z %.0f".formatted(
                     mc.player.getX() * scale, mc.player.getZ() * scale);
         });
