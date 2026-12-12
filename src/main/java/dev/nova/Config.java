@@ -21,7 +21,15 @@ public final class Config {
         }
         for (Module m : Modules.ALL) {
             m.enabled = Boolean.parseBoolean(p.getProperty(m.name, "false"));
-            if (m.enabled) m.onEnable(mc);
+            if (m.enabled) {
+                try {
+                    m.onEnable(mc);
+                } catch (RuntimeException error) {
+                    m.enabled = false;
+                    try { m.onDisable(mc); } catch (RuntimeException ignored) {}
+                    System.err.println("Nova: skipped saved module '" + m.name + "' after an activation error: " + error);
+                }
+            }
         }
     }
     public static void save() {
