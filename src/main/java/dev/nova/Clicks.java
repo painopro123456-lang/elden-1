@@ -23,6 +23,6 @@ public final class Clicks {
 
     public static String text() {
         prune(Util.getMillis());
-        return LEFT.size() + " | " + RIGHT.size() + " CPS";
+        return "LMB " + LEFT.size() + " CPS   RMB " + RIGHT.size() + " CPS";
     }
 }
