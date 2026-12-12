@@ -105,6 +105,59 @@ public final class HudModules {
             }
             return null;
         });
+
+        // Inventory counters: compact PvP and survival readouts.
+        counter("Diamond counter", "Diamonds", Items.DIAMOND);
+        counter("Emerald counter", "Emeralds", Items.EMERALD);
+        counter("Gold ingot counter", "Gold", Items.GOLD_INGOT);
+        counter("Iron ingot counter", "Iron", Items.IRON_INGOT);
+        counter("Netherite ingot counter", "Netherite", Items.NETHERITE_INGOT);
+        counter("Netherite scrap counter", "Scrap", Items.NETHERITE_SCRAP);
+        counter("Lapis counter", "Lapis", Items.LAPIS_LAZULI);
+        counter("Redstone counter", "Redstone", Items.REDSTONE);
+        counter("Coal counter", "Coal", Items.COAL);
+        counter("Copper counter", "Copper", Items.COPPER_INGOT);
+        counter("Quartz counter", "Quartz", Items.QUARTZ);
+        counter("Ancient debris counter", "Debris", Items.ANCIENT_DEBRIS);
+        counter("Diamond block counter", "Diamond blocks", Items.DIAMOND_BLOCK);
+        counter("Gold block counter", "Gold blocks", Items.GOLD_BLOCK);
+        counter("Iron block counter", "Iron blocks", Items.IRON_BLOCK);
+        counter("Ender chest counter", "Ender chests", Items.ENDER_CHEST);
+        counter("Crafting table counter", "Crafting tables", Items.CRAFTING_TABLE);
+        counter("Anvil counter", "Anvils", Items.ANVIL);
+        counter("Shield counter", "Shields", Items.SHIELD);
+        counter("Water bucket counter", "Water buckets", Items.WATER_BUCKET);
+        counter("Lava bucket counter", "Lava buckets", Items.LAVA_BUCKET);
+        counter("Bucket counter", "Buckets", Items.BUCKET);
+        counter("Trident counter", "Tridents", Items.TRIDENT);
+        counter("Bow counter", "Bows", Items.BOW);
+        counter("Crossbow counter", "Crossbows", Items.CROSSBOW);
+
+        // Player state readouts.
+        add("Absorption", mc -> "Absorption %.1f".formatted(mc.player.getAbsorptionAmount()));
+        add("Exhaustion", mc -> "Exhaustion %.1f".formatted(mc.player.getFoodData().getExhaustionLevel()));
+        add("On ground", mc -> mc.player.onGround() ? "On ground" : "Airborne");
+        add("Sprinting", mc -> mc.player.isSprinting() ? "Sprinting" : "Not sprinting");
+        add("Sneaking", mc -> mc.player.isCrouching() ? "Sneaking" : "Not sneaking");
+        add("Swimming", mc -> mc.player.isSwimming() ? "Swimming" : null);
+        add("In water", mc -> mc.player.isInWater() ? "In water" : null);
+        add("In lava", mc -> mc.player.isInLava() ? "In lava" : null);
+        add("On fire", mc -> mc.player.isOnFire() ? "On fire" : null);
+        add("Riding", mc -> mc.player.isPassenger() ? "Riding" : null);
+        add("Using item", mc -> mc.player.isUsingItem()
+                ? "Using " + mc.player.getUseItem().getHoverName().getString() : null);
+        add("Blocking", mc -> mc.player.isBlocking() ? "Blocking" : null);
+        add("Alive", mc -> mc.player.isAlive() ? "Alive" : "Not alive");
+        add("Creative mode", mc -> mc.player.isCreative() ? "Creative" : null);
+        add("Spectator mode", mc -> mc.player.isSpectator() ? "Spectator" : null);
+        add("Underwater", mc -> mc.player.isUnderWater() ? "Underwater" : null);
+        add("Powder snow", mc -> mc.player.isInPowderSnow() ? "In powder snow" : null);
+        add("Inside block", mc -> mc.player.isInWall() ? "Inside block" : null);
+        add("Main hand item", mc -> mc.player.getMainHandItem().isEmpty() ? "Main hand empty"
+                : "Main hand: " + mc.player.getMainHandItem().getHoverName().getString());
+        add("Offhand item", mc -> mc.player.getOffhandItem().isEmpty() ? "Offhand empty"
+                : "Offhand: " + mc.player.getOffhandItem().getHoverName().getString());
+
         return LIST;
     }
 
