@@ -4,6 +4,11 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.lang.management.ManagementFactory;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -27,35 +32,83 @@ public final class NovaHud {
     private static final int EDGE = 0x4438BDF8;
     private NovaHud() {}
 
+    private static long lastWorldTime = Long.MIN_VALUE;
+    private static long lastWorldSampleNanos;
+    private static double observedTps = 20.0;
+    private static net.minecraft.world.phys.Vec3 previousPosition;
+    private static double sessionDistance;
+
+    public static void tick(Minecraft client) {
+        if (client.player == null || client.level == null) {
+            previousPosition = null;
+            lastWorldTime = Long.MIN_VALUE;
+            return;
+        }
+        long now = System.nanoTime();
+        long worldTime = client.level.getGameTime();
+        if (lastWorldTime != Long.MIN_VALUE && worldTime > lastWorldTime && lastWorldSampleNanos != 0L) {
+            double seconds = (now - lastWorldSampleNanos) / 1_000_000_000.0;
+            if (seconds > 0.0) {
+                double sample = (worldTime - lastWorldTime) / seconds;
+                observedTps = Math.max(0.0, Math.min(20.0, observedTps * 0.75 + sample * 0.25));
+            }
+        }
+        if (worldTime != lastWorldTime) {
+            lastWorldTime = worldTime;
+            lastWorldSampleNanos = now;
+        }
+        var current = client.player.position();
+        if (previousPosition != null) {
+            double step = current.distanceTo(previousPosition);
+            if (Double.isFinite(step) && step < 8.0) sessionDistance += step;
+        }
+        previousPosition = current;
+    }
+
     public static void render(GuiGraphicsExtractor graphics, DeltaTracker tickCounter) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null || client.gui.hud.isHidden()
                 || client.gui.screen() != null) return;
         Font font = client.font;
         Player player = client.player;
+
+        // Familiar vanilla-style text overlay: shadowed white text, no custom dashboard panel.
         List<String> lines = buildLines(client, player);
-        if (!lines.isEmpty()) {
-            int panelWidth = 0;
-            for (String line : lines) panelWidth = Math.max(panelWidth, font.width(line));
-            panelWidth = Math.min(300, panelWidth + 18);
-            int panelHeight = lines.size() * 12 + 12;
-            graphics.fill(7, 7, 7 + panelWidth, 7 + panelHeight, PANEL);
-            graphics.fill(7, 7, 9, 7 + panelHeight, 0xFF38BDF8);
-            graphics.fill(9, 7, 7 + panelWidth, 8, EDGE);
-            int y = 13;
-            for (String line : lines) { graphics.text(font, line, 15, y, TEXT); y += 12; }
+        int y = 8;
+        for (String line : lines) {
+            graphics.text(font, line, 9, y + 1, 0x99000000);
+            graphics.text(font, line, 8, y, TEXT);
+            y += 11;
         }
+
+        if (NovaClient.isEnabled("potion-effects")) renderPotionEffects(graphics, font, player, graphics.guiWidth());
         if (NovaClient.isEnabled("armor")) renderArmor(graphics, font, player, graphics.guiHeight());
         if (NovaClient.isEnabled("keystrokes")) renderKeystrokes(graphics, font, client, graphics.guiHeight());
         if (NovaClient.isEnabled("crosshair")) renderCrosshair(graphics, graphics.guiWidth(), graphics.guiHeight());
         if (NovaClient.isEnabled("cps")) {
-            String cps = "L " + NovaClient.getCps(GLFW.GLFW_MOUSE_BUTTON_LEFT)
-                    + "   R " + NovaClient.getCps(GLFW.GLFW_MOUSE_BUTTON_RIGHT) + " CPS";
-            int w = font.width(cps) + 14;
-            int x = (graphics.guiWidth() - w) / 2;
-            int y = graphics.guiHeight() / 2 + 24;
-            graphics.fill(x, y, x + w, y + 18, PANEL);
-            graphics.text(font, cps, x + 7, y + 5, TEXT);
+            String cps = "LMB " + NovaClient.getCps(GLFW.GLFW_MOUSE_BUTTON_LEFT)
+                    + "   RMB " + NovaClient.getCps(GLFW.GLFW_MOUSE_BUTTON_RIGHT) + " CPS";
+            int x = (graphics.guiWidth() - font.width(cps)) / 2;
+            int yCps = graphics.guiHeight() / 2 + 20;
+            graphics.text(font, cps, x + 1, yCps + 1, 0x99000000);
+            graphics.text(font, cps, x, yCps, TEXT);
+        }
+    }
+
+    private static void renderPotionEffects(GuiGraphicsExtractor graphics, Font font, Player player, int width) {
+        int y = 8;
+        for (MobEffectInstance effect : player.getActiveEffects()) {
+            if (!effect.showIcon()) continue;
+            String name = Component.translatable(effect.getEffect().value().getDescriptionId()).getString();
+            int amplifier = effect.getAmplifier();
+            if (amplifier > 0) name += " " + (amplifier + 1);
+            int seconds = Math.max(0, effect.getDuration()) / 20;
+            String duration = String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+            String line = name + " " + duration;
+            int x = width - font.width(line) - 8;
+            graphics.text(font, line, x + 1, y + 1, 0x99000000);
+            graphics.text(font, line, x, y, TEXT);
+            y += 11;
         }
     }
 
@@ -95,6 +148,29 @@ public final class NovaHud {
             long used = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
             lines.add("Memory  " + used + " MB");
         }
+        if (NovaClient.isEnabled("cpu-usage")) {
+            java.lang.management.OperatingSystemMXBean bean = ManagementFactory.getOperatingSystemMXBean();
+            if (bean instanceof com.sun.management.OperatingSystemMXBean cpu) {
+                double load = cpu.getCpuLoad();
+                if (Double.isFinite(load) && load >= 0.0) lines.add(String.format(Locale.ROOT, "CPU  %.0f%%", load * 100.0));
+            }
+        }
+        if (NovaClient.isEnabled("tps-display")) lines.add(String.format(Locale.ROOT, "Tick rate  %.1f", observedTps));
+        if (NovaClient.isEnabled("session-stats")) {
+            long totalSeconds = NovaClient.getPlayTicks() / 20L;
+            lines.add(String.format(Locale.ROOT, "Session  %.0f blocks  •  %02d:%02d",
+                    sessionDistance, totalSeconds / 60, totalSeconds % 60));
+        }
+        if (NovaClient.isEnabled("entity-count")) {
+            int count = client.level.getEntities(player, player.getBoundingBox().inflate(64.0), entity -> true).size();
+            lines.add("Entities nearby  " + count);
+        }
+        if (NovaClient.isEnabled("moon-phase")) {
+            String[] phases = {"New moon", "Waxing crescent", "First quarter", "Waxing gibbous",
+                    "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"};
+            int phase = (int) Math.floorMod(client.level.getGameTime() / 24000L, 8L);
+            lines.add("Moon  " + phases[phase]);
+        }
         if (NovaClient.isEnabled("day")) lines.add("World day  " + (client.level.getGameTime() / 24000L + 1));
         if (NovaClient.isEnabled("time-of-day")) {
             long time = Math.floorMod(client.level.getGameTime(), 24000L);
@@ -103,7 +179,10 @@ public final class NovaHud {
             lines.add(String.format("World time  %02d:%02d", hour, minute));
         }
         if (NovaClient.isEnabled("clock")) lines.add("Local time  " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")));
-        if (NovaClient.isEnabled("light")) lines.add("Block light  " + client.level.getBrightness(LightLayer.BLOCK, player.blockPosition()));
+        if (NovaClient.isEnabled("light") || NovaClient.isEnabled("light-overlay")) {
+            lines.add("Block light  " + client.level.getBrightness(LightLayer.BLOCK, player.blockPosition())
+                    + "  •  Sky " + client.level.getBrightness(LightLayer.SKY, player.blockPosition()));
+        }
         if (NovaClient.isEnabled("biome")) {
             String biome = client.level.getBiome(player.blockPosition()).unwrapKey()
                     .map(key -> key.identifier().getPath()).orElse("unknown");
@@ -157,7 +236,7 @@ public final class NovaHud {
                 if (stack.isDamageableItem()) {
                     int remaining = Math.max(0, stack.getMaxDamage() - stack.getDamageValue());
                     int percent = Math.round(remaining * 100.0F / stack.getMaxDamage());
-                    String label = percent + "%";
+                    String label = Integer.toString(remaining);
                     graphics.text(font, label, x + 12 - font.width(label) / 2, y + 24, percent <= 25 ? 0xFFFF7777 : TEXT);
                 }
             } else graphics.text(font, "—", x + 12 - font.width("—") / 2, y + 8, MUTED);
@@ -172,7 +251,7 @@ public final class NovaHud {
         drawKey(graphics, font, left + 44, top + 22, "D", client.options.keyRight.isDown());
         drawKey(graphics, font, left, top + 44, "LMB", client.options.keyAttack.isDown());
         drawKey(graphics, font, left + 44, top + 44, "RMB", client.options.keyUse.isDown());
-        drawKey(graphics, font, left + 22, top + 44, "J", client.options.keyJump.isDown());
+        drawKey(graphics, font, left + 22, top + 44, "SPC", client.options.keyJump.isDown());
     }
     private static void drawKey(GuiGraphicsExtractor graphics, Font font, int x, int y, String label, boolean down) {
         int color = down ? 0xFF38BDF8 : PANEL;
