@@ -14,7 +14,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
 import org.lwjgl.glfw.GLFW;
 
 public final class NovaClient implements ClientModInitializer {
@@ -108,16 +107,12 @@ public final class NovaClient implements ClientModInitializer {
         if (client.player == null || client.gameMode == null || client.gui.screen() != null) return;
         while (quickSwapKey.consumeClick()) {
             if (isEnabled("quick-swap-keys")) {
-                int selectedHotbar = client.player.getInventory().selected;
-                client.gameMode.handleInventoryMouseClick(
-                        client.player.containerMenu.containerId, 45, selectedHotbar,
-                        ClickType.SWAP, client.player
-                );
+                KeyMapping.click(client.options.keySwapOffhand.getDefaultKey());
             }
         }
         for (int i = 0; i < NUMPAD_HOTBAR_KEYS.length; i++) {
             while (NUMPAD_HOTBAR_KEYS[i].consumeClick()) {
-                if (isEnabled("number-key-swap")) client.player.getInventory().selected = i;
+                if (isEnabled("number-key-swap")) client.player.getInventory().setSelectedSlot(i);
             }
         }
     }
