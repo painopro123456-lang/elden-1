@@ -2,6 +2,7 @@ package dev.nova;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -37,6 +38,29 @@ public final class NovaChatModules {
         ClientSendMessageEvents.COMMAND.register(NovaChatModules::recordCommand);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(ClientCommands.literal("nova")
+                .then(ClientCommands.literal("volume")
+                    .then(ClientCommands.argument("group", StringArgumentType.word())
+                        .then(ClientCommands.argument("level", DoubleArgumentType.doubleArg(0.0, 1.0)).executes(ctx -> {
+                            String group = StringArgumentType.getString(ctx, "group");
+                            double level = DoubleArgumentType.getDouble(ctx, "level");
+                            if (NovaAudioModules.setVolume(group, level)) ctx.getSource().sendFeedback(Component.literal("Nova: " + group + " volume set to " + Math.round(level * 100) + "%"));
+                            else ctx.getSource().sendFeedback(Component.literal("Unknown sound group. Use master, music, records, weather, blocks, hostile, neutral, players, ambient or voice."));
+                            return 1;
+                        }))))
+                .then(ClientCommands.literal("mute")
+                    .then(ClientCommands.argument("group", StringArgumentType.word()).executes(ctx -> {
+                        String group = StringArgumentType.getString(ctx, "group");
+                        if (NovaAudioModules.setMuted(group, true)) ctx.getSource().sendFeedback(Component.literal("Nova: muted " + group));
+                        else ctx.getSource().sendFeedback(Component.literal("Unknown sound group."));
+                        return 1;
+                    })))
+                .then(ClientCommands.literal("unmute")
+                    .then(ClientCommands.argument("group", StringArgumentType.word()).executes(ctx -> {
+                        String group = StringArgumentType.getString(ctx, "group");
+                        if (NovaAudioModules.setMuted(group, false)) ctx.getSource().sendFeedback(Component.literal("Nova: unmuted " + group));
+                        else ctx.getSource().sendFeedback(Component.literal("Unknown sound group."));
+                        return 1;
+                    })))
                 .then(ClientCommands.literal("commands").executes(ctx -> {
                     sendCommands(ctx.getSource());
                     return 1;
@@ -190,9 +214,11 @@ public final class NovaChatModules {
 
         Minecraft client = Minecraft.getInstance();
         String ownName = client.player == null ? "" : client.player.getGameProfile().name();
+        if (NovaClient.isEnabled("chat-sounds")) NovaAudioModules.playChatSound();
         if (!ownName.isBlank() && lower.contains(ownName.toLowerCase(Locale.ROOT))) {
             lastMention = name + ": " + text;
             mentionExpiresAt = System.currentTimeMillis() + 6_000L;
+            if (NovaClient.isEnabled("mention-sound")) NovaAudioModules.playMentionSound();
         }
 
         if (NovaClient.isEnabled("message-filters")) {

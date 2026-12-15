@@ -684,7 +684,7 @@
     "name": "Chat sounds",
     "description": "Play a sound on new messages",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -772,7 +772,7 @@
     "name": "Sound groups",
     "description": "Mute whole groups of sounds",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -780,7 +780,7 @@
     "name": "Sound muffler",
     "description": "Silence sounds you choose",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -804,7 +804,7 @@
     "name": "Hit sounds",
     "description": "Pick a sound when you hit",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -812,7 +812,7 @@
     "name": "UI click sound",
     "description": "Change menu click sounds",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -820,7 +820,7 @@
     "name": "Damage cue",
     "description": "Audio cue when you take damage",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -828,7 +828,7 @@
     "name": "Low health alert",
     "description": "Warning when health is low",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -836,7 +836,7 @@
     "name": "Mention sound",
     "description": "Sound when your name is said",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -988,7 +988,7 @@
     "name": "Master mixer",
     "description": "One panel for every volume",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {

@@ -36,6 +36,7 @@ public final class NovaClient implements ClientModInitializer {
         NovaModules.load();
         CONFIG = NovaConfig.load();
         NovaChatModules.initialize();
+        NovaAudioModules.initialize();
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
@@ -55,6 +56,7 @@ public final class NovaClient implements ClientModInitializer {
         NovaHud.tick(client);
         NovaUtilityModules.tick(client);
         NovaOptionModules.tick(client);
+        NovaAudioModules.tick(client);
         while (openMenuKey.consumeClick()) {
             if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen());
         }

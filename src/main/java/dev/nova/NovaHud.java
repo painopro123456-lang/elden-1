@@ -76,6 +76,7 @@ public final class NovaHud {
         List<String> lines = buildLines(client, player);
         lines.addAll(NovaUtilityModules.hudLines(client, player));
         lines.addAll(NovaChatModules.hudLines(client));
+        lines.addAll(NovaAudioModules.hudLines(client));
         int y = 8;
         for (String line : lines) {
             graphics.text(font, line, 9, y + 1, 0x99000000);

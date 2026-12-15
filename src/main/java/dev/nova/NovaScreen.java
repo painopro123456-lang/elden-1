@@ -260,6 +260,7 @@ public final class NovaScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
+        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) NovaAudioModules.playUiClick();
         double mx = click.x(), my = click.y();
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             if (searchBounds != null && searchBounds.contains(mx, my)) { searchFocused = true; return true; }

@@ -18,6 +18,8 @@ public final class NovaConfig {
     public List<String> chatFilters=new ArrayList<>();
     public Map<String,String> chatShortcuts=new LinkedHashMap<>();
     public List<String> notes=new ArrayList<>();
+    public Map<String,Double> soundVolumes=new LinkedHashMap<>();
+    public List<String> mutedSoundGroups=new ArrayList<>();
 
     public static NovaConfig load() {
         NovaConfig c=null;
@@ -35,6 +37,8 @@ public final class NovaConfig {
         if(chatFilters==null)chatFilters=new ArrayList<>();
         if(chatShortcuts==null)chatShortcuts=new LinkedHashMap<>();
         if(notes==null)notes=new ArrayList<>();
+        if(soundVolumes==null)soundVolumes=new LinkedHashMap<>();
+        if(mutedSoundGroups==null)mutedSoundGroups=new ArrayList<>();
         profiles.computeIfAbsent("PvP",k->defaults("PvP"));
         profiles.computeIfAbsent("Survival",k->defaults("Survival"));
         profiles.computeIfAbsent("Builder",k->defaults("Builder"));
