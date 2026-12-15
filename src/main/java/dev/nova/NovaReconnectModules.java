@@ -46,7 +46,7 @@ public final class NovaReconnectModules {
             ServerData server = pendingServer;
             pendingServer = null; // exactly one retry; no infinite reconnect loop
             ConnectScreen.startConnecting(disconnected, client,
-                    ServerAddress.parse(server.ip), server, false, null);
+                    ServerAddress.parseString(server.ip), server, false, null);
         } else if (client.gui.screen() != null) {
             pendingServer = null;
         }
