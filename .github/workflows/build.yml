@@ -1,28 +1,52 @@
 name: Build Nova Client
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft_version: "26.2"
+            fabric_api_version: "0.161.2+26.2"
+            fabric_api_min_version: "0.161.2"
+          - minecraft_version: "26.3"
+            fabric_api_version: "0.169.4+26.3"
+            fabric_api_min_version: "0.169.4"
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: "25"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.5.1'
-      - name: Build Fabric mod
-        run: gradle build --no-daemon --stacktrace
+          gradle-version: "9.6.0"
+
+      - name: Build Fabric mod for Minecraft \${{ matrix.minecraft_version }}
+        run: |
+          gradle clean build --no-daemon --stacktrace \
+            -Pminecraft_version="\${{ matrix.minecraft_version }}" \
+            -Ploader_version="0.20.1" \
+            -Pfabric_api_version="\${{ matrix.fabric_api_version }}" \
+            -Pfabric_api_min_version="\${{ matrix.fabric_api_min_version }}" \
+            -Parchives_base_name="nova-client-\${{ matrix.minecraft_version }}"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: NovaClient-26.2
-          path: build/libs/nova-client-*.jar
+          name: NovaClient-\${{ matrix.minecraft_version }}
+          path: build/libs/nova-client-\${{ matrix.minecraft_version }}-0.1.0.jar
           if-no-files-found: error
