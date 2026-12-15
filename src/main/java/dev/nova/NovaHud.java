@@ -71,6 +71,7 @@ public final class NovaHud {
                 || client.gui.screen() != null) return;
         Font font = client.font;
         Player player = client.player;
+        NovaMapPreview.render(graphics, client, graphics.guiWidth());
 
         // Familiar vanilla-style text overlay: shadowed white text, no custom dashboard panel.
         List<String> lines = buildLines(client, player);

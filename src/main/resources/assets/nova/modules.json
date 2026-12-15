@@ -444,7 +444,7 @@
     "name": "Map preview",
     "description": "Larger preview of held maps",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
