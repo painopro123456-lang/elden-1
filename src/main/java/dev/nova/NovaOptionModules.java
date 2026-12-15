@@ -22,6 +22,14 @@ public final class NovaOptionModules {
     public static void tick(Minecraft client) {
         var options = client.options;
 
+        sync("cloud-distance", NovaClient.isEnabled("cloud-height"),
+                () -> options.cloudRange().get(),
+                value -> options.cloudRange().set(value), 16);
+
+        sync("fog-distance", NovaClient.isEnabled("fog-distance"),
+                () -> options.renderDistance().get(),
+                value -> options.renderDistance().set(value), Math.min(16, options.renderDistance().get()));
+
         sync("particle-limit", NovaClient.isEnabled("particle-limit"),
                 () -> options.particles().get(), value -> options.particles().set(value), ParticleStatus.MINIMAL);
 
@@ -34,6 +42,10 @@ public final class NovaOptionModules {
 
         sync("field-of-view", NovaClient.isEnabled("field-of-view"),
                 () -> options.fov().get(), value -> options.fov().set(value), 90);
+
+        sync("damage-tint", NovaClient.isEnabled("damage-tint"),
+                () -> options.screenEffectScale().get(),
+                value -> options.screenEffectScale().set(value), 0.0);
 
         sync("screen-shake", NovaClient.isEnabled("screen-shake"),
                 () -> options.damageTiltStrength().get(),

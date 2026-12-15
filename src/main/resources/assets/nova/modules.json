@@ -185,10 +185,10 @@
   },
   {
     "id": "damage-tint",
-    "name": "Damage tint",
-    "description": "Customize the red flash when hurt",
+    "name": "Screen effect reduction",
+    "description": "Reduce portal and other screen distortion effects",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -201,18 +201,18 @@
   },
   {
     "id": "cloud-height",
-    "name": "Cloud height",
-    "description": "Raise or lower the clouds",
+    "name": "Cloud distance",
+    "description": "Limit how far clouds render",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
     "id": "fog-distance",
-    "name": "Fog distance",
-    "description": "How far you can see before fog",
+    "name": "View distance limit",
+    "description": "Set a consistent view distance to control distant fog",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
