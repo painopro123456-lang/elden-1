@@ -12,6 +12,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -94,9 +95,9 @@ public final class NovaHud {
             long used = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
             lines.add("Memory  " + used + " MB");
         }
-        if (NovaClient.isEnabled("day")) lines.add("World day  " + (client.level.getDayTime() / 24000L + 1));
+        if (NovaClient.isEnabled("day")) lines.add("World day  " + (client.level.getGameTime() / 24000L + 1));
         if (NovaClient.isEnabled("time-of-day")) {
-            long time = Math.floorMod(client.level.getDayTime(), 24000L);
+            long time = Math.floorMod(client.level.getGameTime(), 24000L);
             int hour = (int) ((time / 1000L + 6L) % 24L);
             int minute = (int) ((time % 1000L) * 60L / 1000L);
             lines.add(String.format("World time  %02d:%02d", hour, minute));
@@ -108,8 +109,8 @@ public final class NovaHud {
                     .map(key -> key.identifier().getPath()).orElse("unknown");
             lines.add("Biome  " + biome);
         }
-        if (NovaClient.isEnabled("spawn-distance")) lines.add("Spawn distance  " + player.blockPosition().distManhattan(client.level.getSharedSpawnPos()) + " blocks");
-        if (NovaClient.isEnabled("height-limit")) lines.add("Build height remaining  " + (client.level.getMaxBuildHeight() - player.blockPosition().getY()));
+        if (NovaClient.isEnabled("spawn-distance")) lines.add("Spawn distance  " + player.blockPosition().distManhattan(client.level.getRespawnData().pos()) + " blocks");
+        if (NovaClient.isEnabled("height-limit")) lines.add("Build height remaining  " + ((client.level.getMaxY() + 1) - player.blockPosition().getY()));
         if (NovaClient.isEnabled("nether-coordinates")) lines.add(String.format("Nether XYZ  %.1f  %.1f", player.getX() / 8.0, player.getZ() / 8.0));
         if (NovaClient.isEnabled("block-info") && client.hitResult instanceof BlockHitResult hit) {
             lines.add("Block  " + client.level.getBlockState(hit.getBlockPos()).getBlock().getName().getString());
@@ -129,13 +130,14 @@ public final class NovaHud {
 
     private static int countItem(Player player, net.minecraft.world.item.Item item) {
         int count = 0;
-        for (ItemStack stack : player.getInventory().items) if (stack.is(item)) count += stack.getCount();
-        for (ItemStack stack : player.getInventory().offhand) if (stack.is(item)) count += stack.getCount();
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) if (stack.is(item)) count += stack.getCount();
+        ItemStack offhand = player.getInventory().getItem(Inventory.SLOT_OFFHAND);
+        if (offhand.is(item)) count += offhand.getCount();
         return count;
     }
     private static int countArrows(Player player) {
         int count = 0;
-        for (ItemStack stack : player.getInventory().items) if (stack.getItem() instanceof ArrowItem) count += stack.getCount();
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) if (stack.getItem() instanceof ArrowItem) count += stack.getCount();
         return count;
     }
     private static String direction(float yaw) {
