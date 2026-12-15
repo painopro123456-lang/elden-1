@@ -9,7 +9,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public final class NovaScreen extends Screen {
     private static final int WHITE = 0xFFF0F3FA;
@@ -263,9 +263,9 @@ public final class NovaScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
-        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) NovaAudioModules.playUiClick();
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) NovaAudioModules.playUiClick();
         double mx = click.x(), my = click.y();
-        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (searchBounds != null && searchBounds.contains(mx, my)) { searchFocused = true; return true; }
             searchFocused = false;
             int px = windowX + 114;
@@ -294,7 +294,7 @@ public final class NovaScreen extends Screen {
             if (resetBounds != null && resetBounds.contains(mx, my) && selected != null) {
                 NovaClient.CONFIG.setKeybind(selected.id, -1); capturingKey = false; return true;
             }
-        } else if (click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        } else if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             for (TileBounds b : tileBounds) {
                 if (b.contains(mx, my)) {
                     if (NovaClient.CONFIG.pinned.contains(b.module.id)) NovaClient.CONFIG.pinned.remove(b.module.id);
@@ -317,20 +317,20 @@ public final class NovaScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
-        if (searchFocused && NovaClient.isEnabled("key-repeat-delay") && key == GLFW.GLFW_KEY_BACKSPACE) {
+        if (searchFocused && NovaClient.isEnabled("key-repeat-delay") && key == InputConstants.KEY_BACKSPACE) {
             long now = System.nanoTime();
             if (now - lastSearchBackspaceNanos < 140_000_000L) return true;
             lastSearchBackspaceNanos = now;
         }
         if (capturingKey && selected != null && selected.implemented) {
-            NovaClient.CONFIG.setKeybind(selected.id, key == GLFW.GLFW_KEY_ESCAPE ? -1 : key);
+            NovaClient.CONFIG.setKeybind(selected.id, key == InputConstants.KEY_ESCAPE ? -1 : key);
             capturingKey = false; return true;
         }
         if (searchFocused) {
-            if (key == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
-            if (key == GLFW.GLFW_KEY_ENTER) { searchFocused = false; return true; }
+            if (key == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
+            if (key == InputConstants.KEY_RETURN) { searchFocused = false; return true; }
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
+        if (key == InputConstants.KEY_ESCAPE) { onClose(); return true; }
         return super.keyPressed(event);
     }
 
@@ -357,14 +357,14 @@ public final class NovaScreen extends Screen {
 
     private String keyLabel(int key) {
         return switch (key) {
-            case GLFW.GLFW_KEY_SPACE -> "SPACE";
-            case GLFW.GLFW_KEY_LEFT_SHIFT -> "L-SHIFT";
-            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "R-SHIFT";
-            case GLFW.GLFW_KEY_LEFT_CONTROL -> "L-CTRL";
-            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "R-CTRL";
-            case GLFW.GLFW_KEY_LEFT_ALT -> "L-ALT";
-            case GLFW.GLFW_KEY_RIGHT_ALT -> "R-ALT";
-            default -> GLFW.glfwGetKeyName(key, 0) == null ? "KEY " + key : GLFW.glfwGetKeyName(key, 0).toUpperCase();
+            case InputConstants.KEY_SPACE -> "SPACE";
+            case InputConstants.KEY_LSHIFT -> "L-SHIFT";
+            case InputConstants.KEY_RSHIFT -> "R-SHIFT";
+            case InputConstants.KEY_LCONTROL -> "L-CTRL";
+            case InputConstants.KEY_RCONTROL -> "R-CTRL";
+            case InputConstants.KEY_LALT -> "L-ALT";
+            case InputConstants.KEY_RALT -> "R-ALT";
+            default -> "KEY " + key;
         };
     }
 

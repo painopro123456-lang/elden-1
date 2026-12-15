@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -16,7 +15,6 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
-import org.lwjgl.glfw.GLFW;
 
 public final class NovaClient implements ClientModInitializer {
     public static final String MOD_ID = "nova";
@@ -48,20 +46,12 @@ public final class NovaClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
-        openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category
-        ));
-        zoomHoldKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.hold_zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category
-        ));
-        quickInventoryKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.quick_inventory", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, category
-        ));
+        openMenuKey = NovaInput.registerKey("key.nova.open_menu", InputConstants.KEY_RSHIFT, category);
+        zoomHoldKey = NovaInput.registerKey("key.nova.hold_zoom", InputConstants.KEY_C, category);
+        quickInventoryKey = NovaInput.registerKey("key.nova.quick_inventory", InputConstants.KEY_I, category);
         for (int i = 0; i < NUMPAD_HOTBAR_KEYS.length; i++) {
-            NUMPAD_HOTBAR_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                    "key.nova.hotbar_numpad_" + (i + 1), InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_KP_1 + i, category
-            ));
+            NUMPAD_HOTBAR_KEYS[i] = NovaInput.registerKey(
+                    "key.nova.hotbar_numpad_" + (i + 1), InputConstants.KEY_NUMPAD1 + i, category);
         }
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "main_hud"), NovaHud::render);
         ClientTickEvents.END_CLIENT_TICK.register(NovaClient::tick);
@@ -179,12 +169,11 @@ public final class NovaClient implements ClientModInitializer {
     }
 
     private static void pollModuleKeybinds(Minecraft client) {
-        long window = client.getWindow().handle();
-        for (NovaModule module : NovaModules.all()) {
+                for (NovaModule module : NovaModules.all()) {
             if (!module.implemented) continue;
             int key = CONFIG.getKeybind(module.id);
             if (key < 0) continue;
-            boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+            boolean down = NovaInput.isKeyDown(client, key);
             boolean wasDown = LAST_KEY_STATE.contains(module.id);
             if (down && !wasDown) CONFIG.setEnabled(module.id, !CONFIG.isEnabled(module.id));
             if (down) LAST_KEY_STATE.add(module.id);
@@ -202,11 +191,11 @@ public final class NovaClient implements ClientModInitializer {
 
     public static void recordClick(int button) {
         long now = System.nanoTime();
-        ArrayDeque<Long> queue = button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? LEFT_CLICKS
-                : button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? RIGHT_CLICKS : null;
+        ArrayDeque<Long> queue = button == InputConstants.MOUSE_BUTTON_LEFT ? LEFT_CLICKS
+                : button == InputConstants.MOUSE_BUTTON_RIGHT ? RIGHT_CLICKS : null;
         if (queue == null) return;
         queue.addLast(now);
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) lastLeftClickNanos = now;
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) lastLeftClickNanos = now;
         else lastRightClickNanos = now;
         trim(queue, now);
     }
@@ -217,14 +206,14 @@ public final class NovaClient implements ClientModInitializer {
 
     public static int getCps(int button) {
         long now = System.nanoTime();
-        ArrayDeque<Long> queue = button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? LEFT_CLICKS : RIGHT_CLICKS;
+        ArrayDeque<Long> queue = button == InputConstants.MOUSE_BUTTON_LEFT ? LEFT_CLICKS : RIGHT_CLICKS;
         trim(queue, now);
         return queue.size();
     }
 
     public static long getPlayTicks() { return playTicks; }
     public static long getLastClickDelayMillis(int button) {
-        long last = button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? lastLeftClickNanos : lastRightClickNanos;
+        long last = button == InputConstants.MOUSE_BUTTON_LEFT ? lastLeftClickNanos : lastRightClickNanos;
         return last == 0L ? -1L : Math.max(0L, (System.nanoTime() - last) / 1_000_000L);
     }
 }
