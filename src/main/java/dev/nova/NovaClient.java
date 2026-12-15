@@ -48,6 +48,7 @@ public final class NovaClient implements ClientModInitializer {
 
     private static void tick(Minecraft client) {
         NovaHud.tick(client);
+        NovaOptionModules.tick(client);
         while (openMenuKey.consumeClick()) {
             if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen());
         }

@@ -36,7 +36,7 @@
     "name": "Cinematic camera",
     "description": "Smooth camera movement",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -132,7 +132,7 @@
     "name": "Fast render",
     "description": "Smoother frame times",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -220,7 +220,7 @@
     "name": "Field of view",
     "description": "Set your FOV past the slider limit",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -228,7 +228,7 @@
     "name": "Screen shake",
     "description": "Reduce or remove camera shake",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -244,7 +244,7 @@
     "name": "Item glint",
     "description": "Change the enchant glint color",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -260,7 +260,7 @@
     "name": "Dynamic FOV",
     "description": "Control the sprint FOV change",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -268,7 +268,7 @@
     "name": "Smooth lighting",
     "description": "Softer shadows on blocks",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -524,7 +524,7 @@
     "name": "Menu FPS limit",
     "description": "Lower FPS while in menus",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -556,7 +556,7 @@
     "name": "Smart view distance",
     "description": "Adjust view distance for steady FPS",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -588,7 +588,7 @@
     "name": "Distant detail",
     "description": "Lower detail far from you",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -700,7 +700,7 @@
     "name": "Chat width",
     "description": "Make the chat box wider",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -708,7 +708,7 @@
     "name": "Chat opacity",
     "description": "Fade the chat background",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -732,7 +732,7 @@
     "name": "Chat colors",
     "description": "Choose your chat colors",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -756,7 +756,7 @@
     "name": "Footstep volume",
     "description": "Quieter or louder steps",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -764,7 +764,7 @@
     "name": "Ambient volume",
     "description": "Cave and weather sounds",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -796,7 +796,7 @@
     "name": "Music pauser",
     "description": "Pause music during menus",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -844,7 +844,7 @@
     "name": "Mouse sensitivity",
     "description": "Fine control past the slider",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
@@ -860,7 +860,7 @@
     "name": "Scroll speed",
     "description": "How fast the hotbar scrolls",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
@@ -876,7 +876,7 @@
     "name": "Sneak toggle",
     "description": "Sneak without holding",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
@@ -884,7 +884,7 @@
     "name": "Auto jump toggle",
     "description": "Turn auto jump on or off",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
@@ -940,7 +940,7 @@
     "name": "Block outline",
     "description": "Color and thickness of the target outline",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -964,7 +964,7 @@
     "name": "VSync control",
     "description": "Toggle VSync from the menu",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
