@@ -328,7 +328,7 @@ public final class NovaScreen extends Screen {
         }
         if (searchFocused) {
             if (key == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
-            if (key == InputConstants.KEY_ENTER) { searchFocused = false; return true; }
+            if (key == InputConstants.KEY_RETURN) { searchFocused = false; return true; }
         }
         if (key == InputConstants.KEY_ESCAPE) { onClose(); return true; }
         return super.keyPressed(event);
@@ -358,12 +358,12 @@ public final class NovaScreen extends Screen {
     private String keyLabel(int key) {
         return switch (key) {
             case InputConstants.KEY_SPACE -> "SPACE";
-            case InputConstants.KEY_LEFT_SHIFT -> "L-SHIFT";
-            case InputConstants.KEY_RIGHT_SHIFT -> "R-SHIFT";
-            case InputConstants.KEY_LEFT_CONTROL -> "L-CTRL";
-            case InputConstants.KEY_RIGHT_CONTROL -> "R-CTRL";
-            case InputConstants.KEY_LEFT_ALT -> "L-ALT";
-            case InputConstants.KEY_RIGHT_ALT -> "R-ALT";
+            case InputConstants.KEY_LSHIFT -> "L-SHIFT";
+            case InputConstants.KEY_RSHIFT -> "R-SHIFT";
+            case InputConstants.KEY_LCONTROL -> "L-CTRL";
+            case InputConstants.KEY_RCONTROL -> "R-CTRL";
+            case InputConstants.KEY_LALT -> "L-ALT";
+            case InputConstants.KEY_RALT -> "R-ALT";
             default -> "KEY " + key;
         };
     }
