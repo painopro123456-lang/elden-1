@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,6 +18,9 @@ public final class NovaAudioModules {
     private static final Map<String, Double> ORIGINALS = new LinkedHashMap<>();
     private static float previousHealth = -1.0F;
     private static boolean lowHealthLatched;
+    private static boolean listenerRegistered;
+    private static SoundInstance activeMusicInstance;
+    private static String activeMusicId = "";
     private NovaAudioModules() {}
 
     static {
@@ -40,6 +44,19 @@ public final class NovaAudioModules {
     }
 
     public static void tick(Minecraft client) {
+        if (!listenerRegistered && client.getSoundManager() != null) {
+            client.getSoundManager().addListener((sound, soundSet, range) -> {
+                if (sound.getSource() == SoundSource.MUSIC) {
+                    activeMusicInstance = sound;
+                    activeMusicId = sound.getIdentifier().toString();
+                }
+            });
+            listenerRegistered = true;
+        }
+        if (activeMusicInstance != null && !client.getSoundManager().isActive(activeMusicInstance)) {
+            activeMusicInstance = null;
+            activeMusicId = "";
+        }
         applyVolumes(client);
         if (client.player == null) {
             previousHealth = -1.0F;
@@ -116,6 +133,9 @@ public final class NovaAudioModules {
 
     public static List<String> hudLines(Minecraft client) {
         List<String> lines = new ArrayList<>();
+        if (NovaClient.isEnabled("now-playing") && !activeMusicId.isBlank()) {
+            lines.add("Music  " + activeMusicId);
+        }
         if (NovaClient.isEnabled("master-mixer") || NovaClient.isEnabled("sound-groups")) {
             if (NovaClient.isEnabled("master-mixer")) {
                 double level = client.options.getSoundSourceOptionInstance(SoundSource.MASTER).get();
