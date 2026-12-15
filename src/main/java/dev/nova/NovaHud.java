@@ -37,6 +37,7 @@ public final class NovaHud {
     private static double observedTps = 20.0;
     private static net.minecraft.world.phys.Vec3 previousPosition;
     private static double sessionDistance;
+    private static long rainStartedAtNanos;
 
     public static void tick(Minecraft client) {
         if (client.player == null || client.level == null) {
@@ -45,6 +46,9 @@ public final class NovaHud {
             return;
         }
         long now = System.nanoTime();
+        boolean raining = client.level.getRainLevel(1.0F) > 0.01F;
+        if (raining && rainStartedAtNanos == 0L) rainStartedAtNanos = now;
+        else if (!raining) rainStartedAtNanos = 0L;
         long worldTime = client.level.getGameTime();
         if (lastWorldTime != Long.MIN_VALUE && worldTime > lastWorldTime && lastWorldSampleNanos != 0L) {
             double seconds = (now - lastWorldSampleNanos) / 1_000_000_000.0;
@@ -175,6 +179,31 @@ public final class NovaHud {
                     "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"};
             int phase = (int) Math.floorMod(client.level.getGameTime() / 24000L, 8L);
             lines.add("Moon  " + phases[phase]);
+        }
+        if (NovaClient.isEnabled("rain-timer")) {
+            if (rainStartedAtNanos == 0L) {
+                lines.add("Rain  Not raining");
+            } else {
+                long elapsed = Math.max(0L, (System.nanoTime() - rainStartedAtNanos) / 1_000_000_000L);
+                lines.add(String.format(Locale.ROOT, "Rain duration  %02d:%02d",
+                        elapsed / 60L, elapsed % 60L));
+            }
+        }
+        if (NovaClient.isEnabled("controller-tweaks")) {
+            List<String> controllers = new ArrayList<>();
+            for (int jid = GLFW.GLFW_JOYSTICK_1; jid <= GLFW.GLFW_JOYSTICK_LAST; jid++) {
+                if (GLFW.glfwJoystickPresent(jid)) {
+                    String name = GLFW.glfwGetJoystickName(jid);
+                    controllers.add(name == null || name.isBlank() ? "Controller " + (jid + 1) : name);
+                }
+            }
+            lines.add("Controllers  " + (controllers.isEmpty() ? "None detected" : String.join(", ", controllers)));
+        }
+        if (NovaClient.isEnabled("chunk-build-threads")) {
+            long workers = Thread.getAllStackTraces().keySet().stream()
+                    .filter(thread -> thread.isAlive() && thread.getName().startsWith("Worker-Main"))
+                    .count();
+            lines.add("Worker threads  " + workers);
         }
         if (NovaClient.isEnabled("day")) lines.add("World day  " + (client.level.getGameTime() / 24000L + 1));
         if (NovaClient.isEnabled("time-of-day")) {

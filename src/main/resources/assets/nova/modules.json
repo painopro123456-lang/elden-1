@@ -146,9 +146,9 @@
   {
     "id": "entity-culling",
     "name": "Entity culling",
-    "description": "Skip hidden entities",
+    "description": "Skip non-player entities farther than 64 blocks",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -178,9 +178,9 @@
   {
     "id": "item-physics",
     "name": "Item physics",
-    "description": "Dropped items lie flat on the ground",
+    "description": "Stop dropped items bobbing and spinning",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -194,9 +194,9 @@
   {
     "id": "custom-sky",
     "name": "Custom sky",
-    "description": "Pick your own sky color",
+    "description": "Apply a cool tint to the sky",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -250,9 +250,9 @@
   {
     "id": "nametag-style",
     "name": "Nametag style",
-    "description": "Cleaner player nametags",
+    "description": "Style player name labels in cyan",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -546,9 +546,9 @@
   {
     "id": "animated-textures",
     "name": "Animated textures",
-    "description": "Turn off costly animations",
+    "description": "Pause animated texture atlas updates",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -562,17 +562,17 @@
   {
     "id": "memory-tuner",
     "name": "Memory tuner",
-    "description": "Trim memory use between loads",
+    "description": "Request memory cleanup after leaving a world",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
     "id": "chunk-build-threads",
-    "name": "Chunk build threads",
-    "description": "Threads used to build chunks",
+    "name": "Worker Thread Monitor",
+    "description": "Show active Minecraft worker threads",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -602,9 +602,9 @@
   {
     "id": "rain-timer",
     "name": "Rain timer",
-    "description": "Time until the weather changes",
+    "description": "Track how long the current rain has lasted",
     "category": "World",
-    "implemented": false,
+    "implemented": true,
     "icon": "◎"
   },
   {
@@ -897,10 +897,10 @@
   },
   {
     "id": "controller-tweaks",
-    "name": "Controller tweaks",
-    "description": "Dead zones and button maps",
+    "name": "Controller Status",
+    "description": "Show connected game controllers",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {

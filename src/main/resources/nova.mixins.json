@@ -6,7 +6,12 @@
     "NovaHudMixin",
     "NovaGammaMixin",
     "NovaMouseMixin",
-    "NovaFireMixin"
+    "NovaFireMixin",
+    "NovaEntityCullingMixin",
+    "NovaItemPhysicsMixin",
+    "NovaSkyMixin",
+    "NovaNametagMixin",
+    "NovaAnimatedTexturesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

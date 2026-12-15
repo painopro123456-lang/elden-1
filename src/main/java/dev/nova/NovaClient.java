@@ -29,6 +29,7 @@ public final class NovaClient implements ClientModInitializer {
     private static final ArrayDeque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final ArrayDeque<Long> RIGHT_CLICKS = new ArrayDeque<>();
     private static boolean wasDead;
+    private static boolean wasInWorld;
     private static boolean lastChunkBordersEnabled;
     private static DebugScreenEntryStatus savedChunkBorderStatus;
     private static long playTicks;
@@ -63,6 +64,12 @@ public final class NovaClient implements ClientModInitializer {
     }
 
     private static void tick(Minecraft client) {
+        boolean currentlyInWorld = client.level != null;
+        if (wasInWorld && !currentlyInWorld && isEnabled("memory-tuner")) {
+            // A hint to the JVM: reclaim unreachable client resources after leaving a world.
+            System.gc();
+        }
+        wasInWorld = currentlyInWorld;
         NovaHud.tick(client);
         NovaUtilityModules.tick(client);
         NovaOptionModules.tick(client);
