@@ -11,7 +11,8 @@
     "NovaItemPhysicsMixin",
     "NovaSkyMixin",
     "NovaNametagMixin",
-    "NovaAnimatedTexturesMixin"
+    "NovaAnimatedTexturesMixin",
+    "NovaPickupAlertMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -24,6 +24,9 @@ public final class NovaScreen extends Screen {
     private String search = "";
     private boolean searchFocused;
     private boolean capturingKey;
+    private int lastSearchCharacter = -1;
+    private long lastSearchCharacterNanos;
+    private long lastSearchBackspaceNanos;
     private NovaModule selected = NovaModules.get("zoom");
     private int scrollRow;
     private int windowX, windowY, windowW, windowH;
@@ -314,6 +317,11 @@ public final class NovaScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
+        if (searchFocused && NovaClient.isEnabled("key-repeat-delay") && key == GLFW.GLFW_KEY_BACKSPACE) {
+            long now = System.nanoTime();
+            if (now - lastSearchBackspaceNanos < 140_000_000L) return true;
+            lastSearchBackspaceNanos = now;
+        }
         if (capturingKey && selected != null && selected.implemented) {
             NovaClient.CONFIG.setKeybind(selected.id, key == GLFW.GLFW_KEY_ESCAPE ? -1 : key);
             capturingKey = false; return true;
@@ -331,6 +339,13 @@ public final class NovaScreen extends Screen {
         if (searchFocused && !capturingKey) {
             int codepoint = event.codepoint();
             if (Character.isValidCodePoint(codepoint) && !Character.isISOControl(codepoint)) {
+                if (NovaClient.isEnabled("key-repeat-delay")) {
+                    long now = System.nanoTime();
+                    if (codepoint == lastSearchCharacter
+                            && now - lastSearchCharacterNanos < 85_000_000L) return true;
+                    lastSearchCharacter = codepoint;
+                    lastSearchCharacterNanos = now;
+                }
                 search += new String(Character.toChars(codepoint)); scrollRow = 0; return true;
             }
         }

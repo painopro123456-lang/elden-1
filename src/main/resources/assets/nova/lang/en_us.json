@@ -10,5 +10,6 @@
   "key.nova.hotbar_numpad_6": "Select hotbar slot 6 (numpad)",
   "key.nova.hotbar_numpad_7": "Select hotbar slot 7 (numpad)",
   "key.nova.hotbar_numpad_8": "Select hotbar slot 8 (numpad)",
-  "key.nova.hotbar_numpad_9": "Select hotbar slot 9 (numpad)"
+  "key.nova.hotbar_numpad_9": "Select hotbar slot 9 (numpad)",
+  "key.nova.quick_inventory": "Quick inventory"
 }

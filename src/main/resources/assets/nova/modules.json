@@ -577,10 +577,10 @@
   },
   {
     "id": "shader-cache",
-    "name": "Shader cache",
-    "description": "Faster shader loading",
+    "name": "Shader Refresh",
+    "description": "Reload assets and rebuild shader pipelines on demand",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -801,10 +801,10 @@
   },
   {
     "id": "hit-sounds",
-    "name": "Hit sounds",
-    "description": "Pick a sound when you hit",
+    "name": "Pickup Alerts",
+    "description": "Play a short sound when you pick up an item",
     "category": "Audio",
-    "implemented": false,
+    "implemented": true,
     "icon": "♫"
   },
   {
@@ -865,10 +865,10 @@
   },
   {
     "id": "key-repeat-delay",
-    "name": "Key repeat delay",
-    "description": "Delay before keys repeat",
+    "name": "Search Repeat Delay",
+    "description": "Throttle held-key repeats in Nova's module search",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
@@ -913,10 +913,10 @@
   },
   {
     "id": "quick-swap-keys",
-    "name": "Quick swap keys",
-    "description": "Press V to swap the selected hotbar item with your offhand; remap it in Controls.",
+    "name": "Quick Inventory Key",
+    "description": "Open or close your inventory with a dedicated configurable key",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {

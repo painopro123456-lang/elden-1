@@ -149,6 +149,7 @@ public final class NovaAudioModules {
     }
     public static void playChatSound() { play(1.35F); }
     public static void playMentionSound() { play(0.65F); }
+    public static void playPickupAlert() { play(1.35F); }
 
     private static void play(float pitch) {
         Minecraft client = Minecraft.getInstance();

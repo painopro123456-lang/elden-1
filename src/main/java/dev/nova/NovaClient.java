@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -22,6 +23,8 @@ public final class NovaClient implements ClientModInitializer {
     public static NovaConfig CONFIG;
     private static KeyMapping openMenuKey;
     private static KeyMapping zoomHoldKey;
+    private static KeyMapping quickInventoryKey;
+    private static boolean shaderRefreshWasEnabled;
     private static final KeyMapping[] NUMPAD_HOTBAR_KEYS = new KeyMapping[9];
     private static boolean zooming;
     private static int savedFov = -1;
@@ -51,6 +54,9 @@ public final class NovaClient implements ClientModInitializer {
         zoomHoldKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.nova.hold_zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category
         ));
+        quickInventoryKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.nova.quick_inventory", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, category
+        ));
         for (int i = 0; i < NUMPAD_HOTBAR_KEYS.length; i++) {
             NUMPAD_HOTBAR_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                     "key.nova.hotbar_numpad_" + (i + 1), InputConstants.Type.KEYSYM,
@@ -74,6 +80,8 @@ public final class NovaClient implements ClientModInitializer {
         NovaUtilityModules.tick(client);
         NovaOptionModules.tick(client);
         NovaAudioModules.tick(client);
+        handleShaderRefresh(client);
+        handleQuickInventoryKey(client);
         syncChunkBorders(client);
         handleHotbarKeys(client);
         NovaClipboardScreenshot.tick();
@@ -117,6 +125,26 @@ public final class NovaClient implements ClientModInitializer {
                 if (isEnabled("number-key-swap")) {
                     client.player.getInventory().setSelectedSlot(slot);
                 }
+            }
+        }
+    }
+
+    private static void handleShaderRefresh(Minecraft client) {
+        boolean enabled = isEnabled("shader-cache");
+        if (enabled && !shaderRefreshWasEnabled) {
+            client.reloadResourcePacks();
+            CONFIG.setEnabled("shader-cache", false);
+        }
+        shaderRefreshWasEnabled = enabled;
+    }
+
+    private static void handleQuickInventoryKey(Minecraft client) {
+        while (quickInventoryKey.consumeClick()) {
+            if (!isEnabled("quick-swap-keys") || client.player == null) continue;
+            if (client.gui.screen() instanceof InventoryScreen) {
+                client.gui.setScreen(null);
+            } else if (client.gui.screen() == null) {
+                client.gui.setScreen(new InventoryScreen(client.player));
             }
         }
     }
