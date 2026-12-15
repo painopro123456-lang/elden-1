@@ -914,17 +914,17 @@
   {
     "id": "quick-swap-keys",
     "name": "Quick swap keys",
-    "description": "Swap hands and slots faster",
+    "description": "Press V to swap the selected hotbar item with your offhand; remap it in Controls.",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
     "id": "number-key-swap",
-    "name": "Number key swap",
-    "description": "Swap slots with number keys",
+    "name": "Numpad hotbar keys",
+    "description": "Use numpad 1–9 to select hotbar slots.",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {

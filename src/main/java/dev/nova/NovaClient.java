@@ -14,6 +14,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
 import org.lwjgl.glfw.GLFW;
 
 public final class NovaClient implements ClientModInitializer {
@@ -21,6 +22,8 @@ public final class NovaClient implements ClientModInitializer {
     public static NovaConfig CONFIG;
     private static KeyMapping openMenuKey;
     private static KeyMapping zoomHoldKey;
+    private static KeyMapping quickSwapKey;
+    private static final KeyMapping[] NUMPAD_HOTBAR_KEYS = new KeyMapping[9];
     private static boolean zooming;
     private static int savedFov = -1;
     private static final Set<String> LAST_KEY_STATE = new HashSet<>();
@@ -47,6 +50,15 @@ public final class NovaClient implements ClientModInitializer {
         zoomHoldKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.nova.hold_zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category
         ));
+        quickSwapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.nova.quick_swap", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, category
+        ));
+        for (int i = 0; i < NUMPAD_HOTBAR_KEYS.length; i++) {
+            NUMPAD_HOTBAR_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                    "key.nova.hotbar_numpad_" + (i + 1), InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_KP_1 + i, category
+            ));
+        }
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "main_hud"), NovaHud::render);
         ClientTickEvents.END_CLIENT_TICK.register(NovaClient::tick);
         System.out.println("[Nova] Loaded " + NovaModules.all().size() + " catalogue modules; "
@@ -58,6 +70,7 @@ public final class NovaClient implements ClientModInitializer {
         NovaUtilityModules.tick(client);
         NovaOptionModules.tick(client);
         NovaAudioModules.tick(client);
+        handleExtraInput(client);
         while (openMenuKey.consumeClick()) {
             if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen());
         }
@@ -88,6 +101,24 @@ public final class NovaClient implements ClientModInitializer {
             zooming = true;
         } else {
             restoreZoom(client);
+        }
+    }
+
+    private static void handleExtraInput(Minecraft client) {
+        if (client.player == null || client.gameMode == null || client.gui.screen() != null) return;
+        while (quickSwapKey.consumeClick()) {
+            if (isEnabled("quick-swap-keys")) {
+                int selectedHotbar = client.player.getInventory().selected;
+                client.gameMode.handleInventoryMouseClick(
+                        client.player.containerMenu.containerId, 45, selectedHotbar,
+                        ClickType.SWAP, client.player
+                );
+            }
+        }
+        for (int i = 0; i < NUMPAD_HOTBAR_KEYS.length; i++) {
+            while (NUMPAD_HOTBAR_KEYS[i].consumeClick()) {
+                if (isEnabled("number-key-swap")) client.player.getInventory().selected = i;
+            }
         }
     }
 
