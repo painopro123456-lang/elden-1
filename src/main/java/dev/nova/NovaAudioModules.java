@@ -4,13 +4,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.phys.EntityHitResult;
 
 /** Client-side audio feedback and per-category volume control. */
 public final class NovaAudioModules {
@@ -33,14 +31,6 @@ public final class NovaAudioModules {
         SOURCES.put("players", SoundSource.PLAYERS);
         SOURCES.put("ambient", SoundSource.AMBIENT);
         SOURCES.put("voice", SoundSource.VOICE);
-    }
-
-    public static void initialize() {
-        ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {
-            if (clickCount > 0 && NovaClient.isEnabled("hit-sounds")
-                    && client.hitResult instanceof EntityHitResult) play(1.25F);
-            return false;
-        });
     }
 
     public static void tick(Minecraft client) {

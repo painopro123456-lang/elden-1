@@ -804,7 +804,7 @@
     "name": "Hit sounds",
     "description": "Pick a sound when you hit",
     "category": "Audio",
-    "implemented": true,
+    "implemented": false,
     "icon": "♫"
   },
   {
@@ -916,7 +916,7 @@
     "name": "Quick swap keys",
     "description": "Press V to swap the selected hotbar item with your offhand; remap it in Controls.",
     "category": "Input",
-    "implemented": true,
+    "implemented": false,
     "icon": "⌨"
   },
   {
@@ -924,7 +924,7 @@
     "name": "Numpad hotbar keys",
     "description": "Use numpad 1–9 to select hotbar slots.",
     "category": "Input",
-    "implemented": true,
+    "implemented": false,
     "icon": "⌨"
   },
   {

@@ -2,6 +2,7 @@ package dev.nova;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,8 +25,10 @@ public final class NovaInventoryPreview {
         if (contents == null) return lines;
 
         lines.add(held.getHoverName().getString() + " contents");
+        NonNullList<ItemStack> copiedContents = NonNullList.withSize(27, ItemStack.EMPTY);
+        contents.copyInto(copiedContents);
         int displayed = 0;
-        for (ItemStack stack : contents.nonEmptyItems()) {
+        for (ItemStack stack : copiedContents) {
             if (displayed >= 9) break;
             lines.add("  " + stack.getHoverName().getString() + " x" + stack.getCount());
             displayed++;
