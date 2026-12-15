@@ -5,6 +5,8 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,13 +19,10 @@ public abstract class NovaSkyMixin {
     private void nova$tintSky(ClientLevel level, float partialTicks, Camera camera,
                               SkyRenderState state, CallbackInfo ci) {
         if (!NovaClient.isEnabled("custom-sky")) return;
-        int base = state.skyColor;
-        int r = (base >> 16) & 255;
-        int g = (base >> 8) & 255;
-        int b = base & 255;
-        int tintedR = (int) (r * 0.78F + 42 * 0.22F);
-        int tintedG = (int) (g * 0.78F + 126 * 0.22F);
-        int tintedB = (int) (b * 0.78F + 210 * 0.22F);
-        state.skyColor = (tintedR << 16) | (tintedG << 8) | tintedB;
+        Vector3fc base = state.skyColor;
+        float tintedR = base.x() * 0.78F + (42.0F / 255.0F) * 0.22F;
+        float tintedG = base.y() * 0.78F + (126.0F / 255.0F) * 0.22F;
+        float tintedB = base.z() * 0.78F + (210.0F / 255.0F) * 0.22F;
+        state.skyColor = new Vector3f(tintedR, tintedG, tintedB);
     }
 }
