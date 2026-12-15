@@ -1,5 +1,14 @@
 {
   "key.categories.nova.main": "Nova Client",
   "key.nova.open_menu": "Open Nova menu",
-  "key.nova.hold_zoom": "Hold to zoom"
+  "key.nova.hold_zoom": "Hold to zoom",
+  "key.nova.hotbar_numpad_1": "Select hotbar slot 1 (numpad)",
+  "key.nova.hotbar_numpad_2": "Select hotbar slot 2 (numpad)",
+  "key.nova.hotbar_numpad_3": "Select hotbar slot 3 (numpad)",
+  "key.nova.hotbar_numpad_4": "Select hotbar slot 4 (numpad)",
+  "key.nova.hotbar_numpad_5": "Select hotbar slot 5 (numpad)",
+  "key.nova.hotbar_numpad_6": "Select hotbar slot 6 (numpad)",
+  "key.nova.hotbar_numpad_7": "Select hotbar slot 7 (numpad)",
+  "key.nova.hotbar_numpad_8": "Select hotbar slot 8 (numpad)",
+  "key.nova.hotbar_numpad_9": "Select hotbar slot 9 (numpad)"
 }

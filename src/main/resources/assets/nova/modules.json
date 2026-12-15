@@ -924,7 +924,7 @@
     "name": "Numpad hotbar keys",
     "description": "Use numpad 1–9 to select hotbar slots.",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
