@@ -46,7 +46,7 @@ public final class NovaClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
-        openMenuKey = NovaInput.registerKey("key.nova.open_menu", InputConstants.KEY_RIGHT_SHIFT, category);
+        openMenuKey = NovaInput.registerKey("key.nova.open_menu", InputConstants.KEY_RSHIFT, category);
         zoomHoldKey = NovaInput.registerKey("key.nova.hold_zoom", InputConstants.KEY_C, category);
         quickInventoryKey = NovaInput.registerKey("key.nova.quick_inventory", InputConstants.KEY_I, category);
         for (int i = 0; i < NUMPAD_HOTBAR_KEYS.length; i++) {
