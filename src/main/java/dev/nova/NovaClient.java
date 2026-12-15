@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -47,20 +46,12 @@ public final class NovaClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
-        openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.open_menu", InputConstants.Type.KEYSYM, InputConstants.KEY_RIGHT_SHIFT, category
-        ));
-        zoomHoldKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.hold_zoom", InputConstants.Type.KEYSYM, InputConstants.KEY_C, category
-        ));
-        quickInventoryKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.quick_inventory", InputConstants.Type.KEYSYM, InputConstants.KEY_I, category
-        ));
+        openMenuKey = NovaInput.registerKey("key.nova.open_menu", InputConstants.KEY_RIGHT_SHIFT, category);
+        zoomHoldKey = NovaInput.registerKey("key.nova.hold_zoom", InputConstants.KEY_C, category);
+        quickInventoryKey = NovaInput.registerKey("key.nova.quick_inventory", InputConstants.KEY_I, category);
         for (int i = 0; i < NUMPAD_HOTBAR_KEYS.length; i++) {
-            NUMPAD_HOTBAR_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                    "key.nova.hotbar_numpad_" + (i + 1), InputConstants.Type.KEYSYM,
-                    InputConstants.KEY_NUMPAD1 + i, category
-            ));
+            NUMPAD_HOTBAR_KEYS[i] = NovaInput.registerKey(
+                    "key.nova.hotbar_numpad_" + (i + 1), InputConstants.KEY_NUMPAD1 + i, category);
         }
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "main_hud"), NovaHud::render);
         ClientTickEvents.END_CLIENT_TICK.register(NovaClient::tick);
