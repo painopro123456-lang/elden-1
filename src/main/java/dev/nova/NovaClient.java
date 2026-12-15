@@ -1,0 +1,134 @@
+package dev.nova;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
+import org.lwjgl.glfw.GLFW;
+
+public final class NovaClient implements ClientModInitializer {
+    public static final String MOD_ID = "nova";
+    public static NovaConfig CONFIG;
+    private static KeyMapping openMenuKey;
+    private static KeyMapping zoomHoldKey;
+    private static boolean zooming;
+    private static int savedFov = -1;
+    private static final Set<String> LAST_KEY_STATE = new HashSet<>();
+    private static final ArrayDeque<Long> LEFT_CLICKS = new ArrayDeque<>();
+    private static final ArrayDeque<Long> RIGHT_CLICKS = new ArrayDeque<>();
+    private static boolean wasDead;
+    private static long playTicks;
+
+    @Override
+    public void onInitializeClient() {
+        NovaModules.load();
+        CONFIG = NovaConfig.load();
+        KeyMapping.Category category = KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath(MOD_ID, "main")
+        );
+        openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.nova.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category
+        ));
+        zoomHoldKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.nova.hold_zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category
+        ));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "main_hud"), NovaHud::render);
+        ClientTickEvents.END_CLIENT_TICK.register(NovaClient::tick);
+        System.out.println("[Nova] Loaded " + NovaModules.all().size() + " catalogue modules; "
+                + NovaModules.implementedCount() + " are implemented in this build.");
+    }
+
+    private static void tick(Minecraft client) {
+        while (openMenuKey.consumeClick()) {
+            if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen());
+        }
+        Player player = client.player;
+        if (player == null || client.level == null) {
+            wasDead = false;
+            restoreZoom(client);
+            return;
+        }
+        playTicks++;
+        if (player.getHealth() <= 0.0F && !wasDead) {
+            CONFIG.lastDeath = player.blockPosition().toShortString();
+            CONFIG.save();
+            wasDead = true;
+        } else if (player.getHealth() > 0.0F) {
+            wasDead = false;
+        }
+        if (client.gui.screen() == null) {
+            pollModuleKeybinds(client);
+            if (isEnabled("sprint") && player.getDeltaMovement().horizontalDistanceSqr() > 0.00001) {
+                player.setSprinting(true);
+            }
+        }
+        boolean shouldZoom = isEnabled("zoom") && client.gui.screen() == null && zoomHoldKey.isDown();
+        if (shouldZoom) {
+            if (!zooming) savedFov = client.options.fov().get();
+            if (savedFov >= 0) client.options.fov().set(Math.max(30, Math.min(110, (int) (savedFov / 2.5F))));
+            zooming = true;
+        } else {
+            restoreZoom(client);
+        }
+    }
+
+    private static void restoreZoom(Minecraft client) {
+        if (zooming) {
+            if (savedFov >= 0) client.options.fov().set(Math.max(30, Math.min(110, savedFov)));
+            savedFov = -1;
+            zooming = false;
+        }
+    }
+
+    private static void pollModuleKeybinds(Minecraft client) {
+        long window = client.getWindow().getWindow();
+        for (NovaModule module : NovaModules.all()) {
+            if (!module.implemented) continue;
+            int key = CONFIG.getKeybind(module.id);
+            if (key < 0) continue;
+            boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+            boolean wasDown = LAST_KEY_STATE.contains(module.id);
+            if (down && !wasDown) CONFIG.setEnabled(module.id, !CONFIG.isEnabled(module.id));
+            if (down) LAST_KEY_STATE.add(module.id);
+            else LAST_KEY_STATE.remove(module.id);
+        }
+    }
+
+    public static boolean isEnabled(String moduleId) {
+        return CONFIG != null && CONFIG.isEnabled(moduleId);
+    }
+
+    public static void setEnabled(String moduleId, boolean value) {
+        if (CONFIG != null) CONFIG.setEnabled(moduleId, value);
+    }
+
+    public static void recordClick(int button) {
+        long now = System.nanoTime();
+        ArrayDeque<Long> queue = button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? LEFT_CLICKS
+                : button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? RIGHT_CLICKS : null;
+        if (queue == null) return;
+        queue.addLast(now);
+        trim(queue, now);
+    }
+
+    private static void trim(ArrayDeque<Long> queue, long now) {
+        while (!queue.isEmpty() && now - queue.peekFirst() > 1_000_000_000L) queue.removeFirst();
+    }
+
+    public static int getCps(int button) {
+        long now = System.nanoTime();
+        ArrayDeque<Long> queue = button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? LEFT_CLICKS : RIGHT_CLICKS;
+        trim(queue, now);
+        return queue.size();
+    }
+
+    public static long getPlayTicks() { return playTicks; }
+}
