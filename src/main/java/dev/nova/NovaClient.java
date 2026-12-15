@@ -89,7 +89,7 @@ public final class NovaClient implements ClientModInitializer {
     }
 
     private static void pollModuleKeybinds(Minecraft client) {
-        long window = client.getWindow().getWindow();
+        long window = client.getWindow().handle();
         for (NovaModule module : NovaModules.all()) {
             if (!module.implemented) continue;
             int key = CONFIG.getKeybind(module.id);
