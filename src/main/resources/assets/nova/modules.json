@@ -660,7 +660,7 @@
     "name": "Chunk borders",
     "description": "Show chunk edges on demand",
     "category": "World",
-    "implemented": false,
+    "implemented": true,
     "icon": "◎"
   },
   {

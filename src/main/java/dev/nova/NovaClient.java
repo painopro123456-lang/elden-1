@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.lwjgl.glfw.GLFW;
@@ -27,6 +28,8 @@ public final class NovaClient implements ClientModInitializer {
     private static final ArrayDeque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final ArrayDeque<Long> RIGHT_CLICKS = new ArrayDeque<>();
     private static boolean wasDead;
+    private static boolean lastChunkBordersEnabled;
+    private static DebugScreenEntryStatus savedChunkBorderStatus;
     private static long playTicks;
     private static long lastLeftClickNanos;
     private static long lastRightClickNanos;
@@ -57,6 +60,7 @@ public final class NovaClient implements ClientModInitializer {
         NovaUtilityModules.tick(client);
         NovaOptionModules.tick(client);
         NovaAudioModules.tick(client);
+        syncChunkBorders(client);
         NovaClipboardScreenshot.tick();
         while (openMenuKey.consumeClick()) {
             if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen());
@@ -89,6 +93,27 @@ public final class NovaClient implements ClientModInitializer {
         } else {
             restoreZoom(client);
         }
+    }
+
+    private static void syncChunkBorders(Minecraft client) {
+        boolean enabled = isEnabled("chunk-borders");
+        if (enabled == lastChunkBordersEnabled) return;
+
+        Identifier entryId = Identifier.fromNamespaceAndPath("minecraft", "chunk_borders");
+        if (enabled) {
+            savedChunkBorderStatus = client.debugEntries.getStatus(entryId);
+            client.debugEntries.setStatus(entryId, DebugScreenEntryStatus.ALWAYS_ON);
+        } else if (savedChunkBorderStatus != null) {
+            client.debugEntries.setStatus(entryId, savedChunkBorderStatus);
+            savedChunkBorderStatus = null;
+        }
+
+        client.debugEntries.save();
+        client.debugEntries.rebuildCurrentList();
+        if (client.levelExtractor != null) {
+            client.levelExtractor.debugRenderer.refreshRendererList();
+        }
+        lastChunkBordersEnabled = enabled;
     }
 
     private static void restoreZoom(Minecraft client) {
