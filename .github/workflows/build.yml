@@ -36,17 +36,17 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
-      - name: Build Fabric mod for Minecraft \${{ matrix.minecraft_version }}
+      - name: Build Fabric mod for Minecraft ${{ matrix.minecraft_version }}
         run: |
           gradle clean build --no-daemon --stacktrace \
-            -Pminecraft_version="\${{ matrix.minecraft_version }}" \
+            -Pminecraft_version="${{ matrix.minecraft_version }}" \
             -Ploader_version="0.20.1" \
-            -Pfabric_api_version="\${{ matrix.fabric_api_version }}" \
-            -Pfabric_api_min_version="\${{ matrix.fabric_api_min_version }}" \
-            -Parchives_base_name="nova-client-\${{ matrix.minecraft_version }}"
+            -Pfabric_api_version="${{ matrix.fabric_api_version }}" \
+            -Pfabric_api_min_version="${{ matrix.fabric_api_min_version }}" \
+            -Parchives_base_name="nova-client-${{ matrix.minecraft_version }}"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NovaClient-\${{ matrix.minecraft_version }}
-          path: build/libs/nova-client-\${{ matrix.minecraft_version }}-0.1.0.jar
+          name: NovaClient-${{ matrix.minecraft_version }}
+          path: build/libs/nova-client-${{ matrix.minecraft_version }}-0.1.0.jar
           if-no-files-found: error
