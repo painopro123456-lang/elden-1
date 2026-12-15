@@ -233,10 +233,10 @@
   },
   {
     "id": "hand-view",
-    "name": "Hand view",
-    "description": "Move and scale your held item",
+    "name": "Hand bobbing",
+    "description": "Disable view bobbing while walking",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {
@@ -273,10 +273,10 @@
   },
   {
     "id": "water-clarity",
-    "name": "Water clarity",
-    "description": "Make water clearer or murkier",
+    "name": "Improved transparency",
+    "description": "Enable Minecraft's improved transparency rendering option",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {

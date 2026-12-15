@@ -22,6 +22,12 @@ public final class NovaOptionModules {
     public static void tick(Minecraft client) {
         var options = client.options;
 
+        sync("hand-bobbing", NovaClient.isEnabled("hand-view"),
+                () -> options.bobView().get(), value -> options.bobView().set(value), false);
+
+        sync("improved-transparency", NovaClient.isEnabled("water-clarity"),
+                () -> options.improvedTransparency().get(), value -> options.improvedTransparency().set(value), true);
+
         sync("cloud-distance", NovaClient.isEnabled("cloud-height"),
                 () -> options.cloudRange().get(),
                 value -> options.cloudRange().set(value), 16);
