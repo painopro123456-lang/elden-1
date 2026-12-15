@@ -17,12 +17,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 /** Client-only chat quality-of-life features, using Fabric's supported chat events. */
 public final class NovaChatModules {
     private static final int MAX_HISTORY = 160;
     private static final ArrayDeque<ChatEntry> HISTORY = new ArrayDeque<>();
     private static final ArrayDeque<ChatEntry> WHISPERS = new ArrayDeque<>();
+    private static final ArrayDeque<String> COMMAND_HISTORY = new ArrayDeque<>();
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
     private static String lastMention = "";
     private static long mentionExpiresAt;
@@ -31,8 +34,47 @@ public final class NovaChatModules {
     public static void initialize() {
         ClientReceiveMessageEvents.ALLOW_CHAT.register(NovaChatModules::allowIncoming);
         ClientSendMessageEvents.MODIFY_CHAT.register(NovaChatModules::modifyOutgoing);
+        ClientSendMessageEvents.COMMAND.register(NovaChatModules::recordCommand);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(ClientCommands.literal("nova")
+                .then(ClientCommands.literal("commands").executes(ctx -> {
+                    sendCommands(ctx.getSource());
+                    return 1;
+                }))
+                .then(ClientCommands.literal("finditem")
+                    .then(ClientCommands.argument("query", StringArgumentType.greedyString()).executes(ctx -> {
+                        searchInventory(ctx.getSource(), StringArgumentType.getString(ctx, "query"));
+                        return 1;
+                    })))
+                .then(ClientCommands.literal("calc")
+                    .then(ClientCommands.argument("expression", StringArgumentType.greedyString()).executes(ctx -> {
+                        String expression = StringArgumentType.getString(ctx, "expression");
+                        try {
+                            double value = NovaCalculator.evaluate(expression);
+                            ctx.getSource().sendFeedback(Component.literal(expression + " = " + value));
+                        } catch (IllegalArgumentException ex) {
+                            ctx.getSource().sendFeedback(Component.literal("Nova calculator: " + ex.getMessage()));
+                        }
+                        return 1;
+                    })))
+                .then(ClientCommands.literal("note")
+                    .then(ClientCommands.literal("add")
+                        .then(ClientCommands.argument("text", StringArgumentType.greedyString()).executes(ctx -> {
+                            String note = StringArgumentType.getString(ctx, "text").trim();
+                            if (!note.isEmpty()) { NovaClient.CONFIG.notes.add(note); NovaClient.CONFIG.save(); }
+                            ctx.getSource().sendFeedback(Component.literal("Nova: note saved."));
+                            return 1;
+                        })))
+                    .then(ClientCommands.literal("list").executes(ctx -> {
+                        if (NovaClient.CONFIG.notes.isEmpty()) ctx.getSource().sendFeedback(Component.literal("Nova: no saved notes."));
+                        for (int i = 0; i < NovaClient.CONFIG.notes.size(); i++) ctx.getSource().sendFeedback(Component.literal((i + 1) + ". " + NovaClient.CONFIG.notes.get(i)));
+                        return 1;
+                    }))
+                    .then(ClientCommands.literal("clear").executes(ctx -> {
+                        NovaClient.CONFIG.notes.clear(); NovaClient.CONFIG.save();
+                        ctx.getSource().sendFeedback(Component.literal("Nova: notes cleared."));
+                        return 1;
+                    })))
                 .then(ClientCommands.literal("history").executes(ctx -> {
                     sendHistory(ctx.getSource(), "");
                     return 1;
@@ -92,10 +134,46 @@ public final class NovaChatModules {
         );
     }
 
+    private static void recordCommand(String command) {
+        if (command == null || command.startsWith("nova")) return;
+        synchronized (COMMAND_HISTORY) {
+            COMMAND_HISTORY.addLast(command);
+            while (COMMAND_HISTORY.size() > 80) COMMAND_HISTORY.removeFirst();
+        }
+    }
+
+    private static void sendCommands(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source) {
+        List<String> commands = new ArrayList<>();
+        synchronized (COMMAND_HISTORY) { commands.addAll(COMMAND_HISTORY); }
+        source.sendFeedback(Component.literal("---- Recent commands ----"));
+        int start = Math.max(0, commands.size() - 20);
+        for (int i = start; i < commands.size(); i++) source.sendFeedback(Component.literal("/" + commands.get(i)));
+        if (commands.isEmpty()) source.sendFeedback(Component.literal("No commands recorded this session."));
+    }
+
+    private static void searchInventory(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source, String query) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null) { source.sendFeedback(Component.literal("Nova: inventory search requires a world.")); return; }
+        String needle = query.toLowerCase(Locale.ROOT);
+        int total = 0;
+        for (ItemStack stack : client.player.getInventory().getNonEquipmentItems()) {
+            if (!stack.isEmpty() && stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(needle)) {
+                total += stack.getCount();
+                source.sendFeedback(Component.literal(stack.getHoverName().getString() + " x" + stack.getCount()));
+            }
+        }
+        ItemStack offhand = client.player.getInventory().getItem(Inventory.SLOT_OFFHAND);
+        if (!offhand.isEmpty() && offhand.getHoverName().getString().toLowerCase(Locale.ROOT).contains(needle)) {
+            total += offhand.getCount();
+            source.sendFeedback(Component.literal("Offhand: " + offhand.getHoverName().getString() + " x" + offhand.getCount()));
+        }
+        source.sendFeedback(Component.literal("Nova: " + total + " matching item(s)."));
+    }
+
     private static boolean allowIncoming(Component component, PlayerChatMessage signed,
                                          GameProfile sender, ChatType.Bound chatType, Instant timestamp) {
         String text = component.getString();
-        String name = sender == null ? "Server" : sender.getName();
+        String name = sender == null ? "Server" : sender.name();
         ChatEntry entry = new ChatEntry(Instant.now(), name, text);
         synchronized (HISTORY) {
             HISTORY.addLast(entry);
@@ -111,7 +189,7 @@ public final class NovaChatModules {
         }
 
         Minecraft client = Minecraft.getInstance();
-        String ownName = client.player == null ? "" : client.player.getGameProfile().getName();
+        String ownName = client.player == null ? "" : client.player.getGameProfile().name();
         if (!ownName.isBlank() && lower.contains(ownName.toLowerCase(Locale.ROOT))) {
             lastMention = name + ": " + text;
             mentionExpiresAt = System.currentTimeMillis() + 6_000L;

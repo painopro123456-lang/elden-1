@@ -420,7 +420,7 @@
     "name": "Item search",
     "description": "Search any inventory by name",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -428,7 +428,7 @@
     "name": "Tooltip details",
     "description": "Extra detail on item tooltips",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -468,7 +468,7 @@
     "name": "Notes",
     "description": "Jot notes without leaving the game",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -492,7 +492,7 @@
     "name": "Calculator",
     "description": "Quick sums on screen",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -500,7 +500,7 @@
     "name": "Command history",
     "description": "Recall commands you ran before",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
