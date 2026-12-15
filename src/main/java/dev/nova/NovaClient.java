@@ -57,6 +57,7 @@ public final class NovaClient implements ClientModInitializer {
         NovaUtilityModules.tick(client);
         NovaOptionModules.tick(client);
         NovaAudioModules.tick(client);
+        NovaClipboardScreenshot.tick();
         while (openMenuKey.consumeClick()) {
             if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen());
         }

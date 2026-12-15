@@ -69,6 +69,18 @@ public final class NovaChatModules {
                     } else ctx.getSource().sendFeedback(Component.literal("Enable Screenshots in the Nova menu first."));
                     return 1;
                 }))
+                .then(ClientCommands.literal("screenshotcopy").executes(ctx -> {
+                    if (!NovaClient.isEnabled("clipboard-screenshots")) {
+                        ctx.getSource().sendFeedback(Component.literal("Enable Clipboard Screenshots in the Nova menu first."));
+                        return 0;
+                    }
+                    if (NovaClipboardScreenshot.request()) {
+                        ctx.getSource().sendFeedback(Component.literal("Nova: screenshot captured; copying it to the clipboard…"));
+                        return 1;
+                    }
+                    ctx.getSource().sendFeedback(Component.literal("Nova: a screenshot copy is already pending."));
+                    return 0;
+                }))
                 .then(ClientCommands.literal("packs").executes(ctx -> {
                     Minecraft client = Minecraft.getInstance();
                     var repository = client.getResourcePackRepository();

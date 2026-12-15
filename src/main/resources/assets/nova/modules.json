@@ -956,7 +956,7 @@
     "name": "Clipboard screenshots",
     "description": "Copy a screenshot straight to clipboard",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
