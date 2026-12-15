@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.sounds.SoundSource;
 
 /**
@@ -19,6 +21,13 @@ public final class NovaOptionModules {
 
     public static void tick(Minecraft client) {
         var options = client.options;
+
+        sync("particle-limit", NovaClient.isEnabled("particle-limit"),
+                () -> options.particles().get(), value -> options.particles().set(value), ParticleStatus.MINIMAL);
+
+        sync("light-update-tuning", NovaClient.isEnabled("light-update-tuning"),
+                () -> options.prioritizeChunkUpdates().get(),
+                value -> options.prioritizeChunkUpdates().set(value), PrioritizeChunkUpdates.NEARBY);
 
         sync("smooth-camera", NovaClient.isEnabled("cinematic-camera") || NovaClient.isEnabled("mouse-smoothing"),
                 () -> options.smoothCamera, value -> options.smoothCamera = value, true);

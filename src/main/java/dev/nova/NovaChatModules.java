@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
@@ -59,6 +60,46 @@ public final class NovaChatModules {
                         String group = StringArgumentType.getString(ctx, "group");
                         if (NovaAudioModules.setMuted(group, false)) ctx.getSource().sendFeedback(Component.literal("Nova: unmuted " + group));
                         else ctx.getSource().sendFeedback(Component.literal("Unknown sound group."));
+                        return 1;
+                    })))
+                .then(ClientCommands.literal("screenshot").executes(ctx -> {
+                    if (NovaClient.isEnabled("screenshots")) {
+                        Screenshot.grab(Minecraft.getInstance(), false);
+                        ctx.getSource().sendFeedback(Component.literal("Nova: screenshot saved."));
+                    } else ctx.getSource().sendFeedback(Component.literal("Enable Screenshots in the Nova menu first."));
+                    return 1;
+                }))
+                .then(ClientCommands.literal("packs").executes(ctx -> {
+                    Minecraft client = Minecraft.getInstance();
+                    var repository = client.getResourcePackRepository();
+                    repository.reload();
+                    ctx.getSource().sendFeedback(Component.literal("Available resource packs: " + String.join(", ", repository.getAvailableIds())));
+                    ctx.getSource().sendFeedback(Component.literal("Enabled resource packs: " + String.join(", ", repository.getSelectedIds())));
+                    return 1;
+                }))
+                .then(ClientCommands.literal("pack")
+                    .then(ClientCommands.argument("id", StringArgumentType.greedyString()).executes(ctx -> {
+                        if (!NovaClient.isEnabled("pack-switcher")) {
+                            ctx.getSource().sendFeedback(Component.literal("Enable Pack Switcher in the Nova menu first."));
+                            return 0;
+                        }
+                        Minecraft client = Minecraft.getInstance();
+                        var repository = client.getResourcePackRepository();
+                        repository.reload();
+                        String id = StringArgumentType.getString(ctx, "id").trim();
+                        if (!repository.isAvailable(id)) {
+                            ctx.getSource().sendFeedback(Component.literal("Nova: resource pack not found. Use /nova packs."));
+                            return 0;
+                        }
+                        boolean changed = repository.getSelectedIds().contains(id)
+                                ? repository.removePack(id) : repository.addPack(id);
+                        if (changed) {
+                            client.options.resourcePacks.clear();
+                            client.options.resourcePacks.addAll(repository.getSelectedIds());
+                            client.options.save();
+                            client.reloadResourcePacks();
+                            ctx.getSource().sendFeedback(Component.literal("Nova: toggled resource pack " + id));
+                        } else ctx.getSource().sendFeedback(Component.literal("Nova: could not change this resource pack."));
                         return 1;
                     })))
                 .then(ClientCommands.literal("commands").executes(ctx -> {

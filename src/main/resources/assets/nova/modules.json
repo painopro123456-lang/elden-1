@@ -116,7 +116,7 @@
     "name": "Screenshots",
     "description": "Quick copy and save",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -140,7 +140,7 @@
     "name": "Particle limit",
     "description": "Cap particle count",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -508,7 +508,7 @@
     "name": "Pack switcher",
     "description": "Swap resource packs quickly",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -540,7 +540,7 @@
     "name": "Light update tuning",
     "description": "Smoother lighting updates",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
