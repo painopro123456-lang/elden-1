@@ -108,7 +108,7 @@
     "name": "Chat tools",
     "description": "Timestamps and filters",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -668,7 +668,7 @@
     "name": "Chat search",
     "description": "Find a message fast",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -676,7 +676,7 @@
     "name": "Name highlights",
     "description": "Highlight your name in chat",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -692,7 +692,7 @@
     "name": "Message filters",
     "description": "Hide messages by keyword",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -716,7 +716,7 @@
     "name": "Chat shortcuts",
     "description": "Short commands for long text",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -724,7 +724,7 @@
     "name": "Mention alerts",
     "description": "Alert when someone says your name",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -740,7 +740,7 @@
     "name": "Whisper tab",
     "description": "Keep private messages apart",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {
@@ -980,7 +980,7 @@
     "name": "Chat history",
     "description": "Keep more past messages",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {

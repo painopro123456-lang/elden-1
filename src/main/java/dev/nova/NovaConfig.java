@@ -15,6 +15,8 @@ public final class NovaConfig {
     public Map<String,Map<String,Boolean>> profiles=new LinkedHashMap<>();
     public List<String> pinned=new ArrayList<>();
     public String lastDeath="Not recorded";
+    public List<String> chatFilters=new ArrayList<>();
+    public Map<String,String> chatShortcuts=new LinkedHashMap<>();
 
     public static NovaConfig load() {
         NovaConfig c=null;
@@ -29,6 +31,8 @@ public final class NovaConfig {
         if(profiles==null)profiles=new LinkedHashMap<>();
         if(pinned==null)pinned=new ArrayList<>();
         if(lastDeath==null)lastDeath="Not recorded";
+        if(chatFilters==null)chatFilters=new ArrayList<>();
+        if(chatShortcuts==null)chatShortcuts=new LinkedHashMap<>();
         profiles.computeIfAbsent("PvP",k->defaults("PvP"));
         profiles.computeIfAbsent("Survival",k->defaults("Survival"));
         profiles.computeIfAbsent("Builder",k->defaults("Builder"));
