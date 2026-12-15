@@ -436,7 +436,7 @@
     "name": "Shulker preview",
     "description": "Peek inside a shulker box",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -748,7 +748,7 @@
     "name": "Auto scroll",
     "description": "Follow new messages automatically",
     "category": "Chat",
-    "implemented": false,
+    "implemented": true,
     "icon": "☷"
   },
   {

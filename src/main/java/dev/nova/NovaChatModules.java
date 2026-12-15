@@ -306,10 +306,10 @@ public final class NovaChatModules {
 
     public static List<String> hudLines(Minecraft client) {
         List<String> lines = new ArrayList<>();
-        if (NovaClient.isEnabled("chat-history") || NovaClient.isEnabled("chat-tools")) {
+        if (NovaClient.isEnabled("chat-history") || NovaClient.isEnabled("chat-tools") || NovaClient.isEnabled("auto-scroll")) {
             List<ChatEntry> recent = new ArrayList<>();
             synchronized (HISTORY) { recent.addAll(HISTORY); }
-            int count = NovaClient.isEnabled("chat-history") ? 5 : 3;
+            int count = NovaClient.isEnabled("chat-history") || NovaClient.isEnabled("auto-scroll") ? 5 : 3;
             int start = Math.max(0, recent.size() - count);
             for (int i = start; i < recent.size(); i++) {
                 ChatEntry e = recent.get(i);

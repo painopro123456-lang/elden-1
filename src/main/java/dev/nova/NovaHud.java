@@ -75,6 +75,7 @@ public final class NovaHud {
         // Familiar vanilla-style text overlay: shadowed white text, no custom dashboard panel.
         List<String> lines = buildLines(client, player);
         lines.addAll(NovaUtilityModules.hudLines(client, player));
+        lines.addAll(NovaInventoryPreview.hudLines(player));
         lines.addAll(NovaChatModules.hudLines(client));
         lines.addAll(NovaAudioModules.hudLines(client));
         int y = 8;
