@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "nova",
-  "version": "\${version}",
+  "version": "${version}",
   "name": "Nova Client",
   "description": "Client-side quality-of-life modules and a configurable HUD using the Nova Studio interface.",
   "authors": ["Nova"],
@@ -14,9 +14,9 @@
     { "config": "nova.mixins.json", "environment": "client" }
   ],
   "depends": {
-    "fabricloader": ">=\${loader_version}",
-    "minecraft": "=\${minecraft_version}",
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "=${minecraft_version}",
     "java": ">=25",
-    "fabric-api": ">=\${fabric_api_min_version}"
+    "fabric-api": ">=${fabric_api_min_version}"
   }
 }
