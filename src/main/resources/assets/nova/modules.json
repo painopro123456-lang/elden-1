@@ -20,7 +20,7 @@
     "name": "Low fire",
     "description": "Smaller fire overlay",
     "category": "Visual",
-    "implemented": false,
+    "implemented": true,
     "icon": "◈"
   },
   {

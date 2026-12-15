@@ -2,6 +2,13 @@
   "required": true,
   "package": "dev.nova.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["NovaHudMixin", "NovaGammaMixin", "NovaMouseMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "NovaHudMixin",
+    "NovaGammaMixin",
+    "NovaMouseMixin",
+    "NovaFireMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
