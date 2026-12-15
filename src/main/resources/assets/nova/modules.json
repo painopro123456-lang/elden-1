@@ -124,7 +124,7 @@
     "name": "Auto reconnect",
     "description": "Rejoin after a disconnect",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {

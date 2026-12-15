@@ -37,6 +37,7 @@ public final class NovaClient implements ClientModInitializer {
         CONFIG = NovaConfig.load();
         NovaChatModules.initialize();
         NovaAudioModules.initialize();
+        NovaReconnectModules.initialize();
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
