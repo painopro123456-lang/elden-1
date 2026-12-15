@@ -26,6 +26,8 @@ public final class NovaClient implements ClientModInitializer {
     private static final ArrayDeque<Long> RIGHT_CLICKS = new ArrayDeque<>();
     private static boolean wasDead;
     private static long playTicks;
+    private static long lastLeftClickNanos;
+    private static long lastRightClickNanos;
 
     @Override
     public void onInitializeClient() {
@@ -48,6 +50,7 @@ public final class NovaClient implements ClientModInitializer {
 
     private static void tick(Minecraft client) {
         NovaHud.tick(client);
+        NovaUtilityModules.tick(client);
         NovaOptionModules.tick(client);
         while (openMenuKey.consumeClick()) {
             if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen());
@@ -118,6 +121,8 @@ public final class NovaClient implements ClientModInitializer {
                 : button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? RIGHT_CLICKS : null;
         if (queue == null) return;
         queue.addLast(now);
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) lastLeftClickNanos = now;
+        else lastRightClickNanos = now;
         trim(queue, now);
     }
 
@@ -133,4 +138,8 @@ public final class NovaClient implements ClientModInitializer {
     }
 
     public static long getPlayTicks() { return playTicks; }
+    public static long getLastClickDelayMillis(int button) {
+        long last = button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? lastLeftClickNanos : lastRightClickNanos;
+        return last == 0L ? -1L : Math.max(0L, (System.nanoTime() - last) / 1_000_000L);
+    }
 }

@@ -460,7 +460,7 @@
     "name": "Waypoints",
     "description": "Save and name important places",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -476,7 +476,7 @@
     "name": "Stopwatch",
     "description": "Start, stop and lap timer",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -484,7 +484,7 @@
     "name": "Countdown timer",
     "description": "Alarm after a set time",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -516,7 +516,7 @@
     "name": "Window title",
     "description": "Custom game window title",
     "category": "Utility",
-    "implemented": false,
+    "implemented": true,
     "icon": "✦"
   },
   {
@@ -532,7 +532,7 @@
     "name": "Background FPS",
     "description": "Lower FPS when the window is idle",
     "category": "Performance",
-    "implemented": false,
+    "implemented": true,
     "icon": "ϟ"
   },
   {
@@ -852,7 +852,7 @@
     "name": "Raw mouse input",
     "description": "Skip OS mouse acceleration",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
@@ -892,7 +892,7 @@
     "name": "Hotbar scroll",
     "description": "Wrap or lock hotbar scrolling",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
@@ -908,7 +908,7 @@
     "name": "Mouse smoothing",
     "description": "Smooth out rough mouse movement",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
@@ -932,7 +932,7 @@
     "name": "Click delay display",
     "description": "Show time between clicks",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   },
   {
@@ -996,7 +996,7 @@
     "name": "Keybind manager",
     "description": "See and edit every key at once",
     "category": "Input",
-    "implemented": false,
+    "implemented": true,
     "icon": "⌨"
   }
 ]

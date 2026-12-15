@@ -20,7 +20,7 @@ public final class NovaOptionModules {
     public static void tick(Minecraft client) {
         var options = client.options;
 
-        sync("cinematic-camera", NovaClient.isEnabled("cinematic-camera"),
+        sync("smooth-camera", NovaClient.isEnabled("cinematic-camera") || NovaClient.isEnabled("mouse-smoothing"),
                 () -> options.smoothCamera, value -> options.smoothCamera = value, true);
 
         sync("field-of-view", NovaClient.isEnabled("field-of-view"),
@@ -81,7 +81,7 @@ public final class NovaOptionModules {
                 () -> options.sensitivity().get(),
                 value -> options.sensitivity().set(value), 0.5);
 
-        sync("scroll-speed", NovaClient.isEnabled("scroll-speed"),
+        sync("scroll-speed", NovaClient.isEnabled("scroll-speed") || NovaClient.isEnabled("hotbar-scroll"),
                 () -> options.mouseWheelSensitivity().get(),
                 value -> options.mouseWheelSensitivity().set(value), 2.0);
 
