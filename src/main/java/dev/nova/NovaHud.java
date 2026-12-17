@@ -95,8 +95,8 @@ public final class NovaHud {
         if (NovaClient.isEnabled("keystrokes")) renderKeystrokes(graphics, font, client, graphics.guiHeight());
         if (NovaClient.isEnabled("crosshair")) renderCrosshair(graphics, graphics.guiWidth(), graphics.guiHeight());
         if (NovaClient.isEnabled("cps")) {
-            String cps = "LMB " + NovaClient.getCps(InputConstants.MOUSE_BUTTON_LEFT)
-                    + "   RMB " + NovaClient.getCps(InputConstants.MOUSE_BUTTON_RIGHT) + " CPS";
+            String cps = "LMB " + NovaClient.getCps(NovaPlatform.inputCode("MOUSE_BUTTON_LEFT"))
+                    + "   RMB " + NovaClient.getCps(NovaPlatform.inputCode("MOUSE_BUTTON_RIGHT")) + " CPS";
             int x = (graphics.guiWidth() - font.width(cps)) / 2;
             int yCps = graphics.guiHeight() / 2 + 20;
             graphics.text(font, cps, x + 1, yCps + 1, 0x99000000);
