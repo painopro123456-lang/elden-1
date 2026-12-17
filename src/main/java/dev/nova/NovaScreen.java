@@ -2,6 +2,7 @@ package dev.nova;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -266,8 +267,8 @@ public final class NovaScreen extends Screen {
         if (click.button() == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT")) NovaAudioModules.playUiClick();
         double mx = click.x(), my = click.y();
         if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            if (searchBounds != null && searchBounds.contains(mx, my)) { searchFocused = true; return true; }
-            searchFocused = false;
+            if (searchBounds != null && searchBounds.contains(mx, my)) { setSearchFocused(true); return true; }
+            setSearchFocused(false);
             int px = windowX + 114;
             for (String name : new String[]{"PvP", "Survival", "Builder"}) {
                 int w = font.width(name) + 24;
@@ -328,7 +329,7 @@ public final class NovaScreen extends Screen {
         }
         if (searchFocused) {
             if (key == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
-            if (key == NovaPlatform.inputCode("KEY_RETURN")) { searchFocused = false; return true; }
+            if (key == NovaPlatform.inputCode("KEY_RETURN")) { setSearchFocused(false); return true; }
         }
         if (key == InputConstants.KEY_ESCAPE) { onClose(); return true; }
         return super.keyPressed(event);
@@ -353,8 +354,13 @@ public final class NovaScreen extends Screen {
     }
 
     @Override
-    public void onClose() { NovaClient.CONFIG.save(); super.onClose(); }
+    public void onClose() { setSearchFocused(false); NovaClient.CONFIG.save(); super.onClose(); }
 
+    private void setSearchFocused(boolean focused) {
+        if (searchFocused == focused) return;
+        searchFocused = focused;
+        NovaPlatform.updateTextInputFocus(focused);
+    }
     private String keyLabel(int key) {
         if (key == NovaPlatform.inputCode("KEY_SPACE")) return "SPACE";
         if (key == NovaPlatform.inputCode("KEY_LSHIFT")) return "L-SHIFT";
