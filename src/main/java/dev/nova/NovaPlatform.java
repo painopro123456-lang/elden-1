@@ -20,6 +20,20 @@ public final class NovaPlatform {
      * 0 is the unknown/unbound keyboard scancode on the SDL backend. Treat legacy
      * -1 values from older Nova configs as unbound too, avoiding 26.3 buffer bounds crashes.
      */
+    /**
+     * Read InputConstants fields at runtime. The values changed from GLFW key codes
+     * in 26.2 to SDL scancodes/keycodes in 26.3. Reading reflectively prevents javac
+     * from inlining the 26.2 numeric values into the universal JAR.
+     */
+    public static int inputCode(String fieldName) {
+        try {
+            return InputConstants.class.getField(fieldName).getInt(null);
+        } catch (ReflectiveOperationException exception) {
+            System.err.println("[Nova] Missing input constant " + fieldName + ": " + exception.getMessage());
+            return 0;
+        }
+    }
+
     public static boolean isUnboundKey(int key) {
         return key <= 0;
     }
