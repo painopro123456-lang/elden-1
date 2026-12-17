@@ -215,14 +215,14 @@ public final class NovaClient implements ClientModInitializer {
 
     public static int getCps(int button) {
         long now = System.nanoTime();
-        ArrayDeque<Long> queue = button == InputConstants.MOUSE_BUTTON_LEFT ? LEFT_CLICKS : RIGHT_CLICKS;
+        ArrayDeque<Long> queue = button == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT") ? LEFT_CLICKS : RIGHT_CLICKS;
         trim(queue, now);
         return queue.size();
     }
 
     public static long getPlayTicks() { return playTicks; }
     public static long getLastClickDelayMillis(int button) {
-        long last = button == InputConstants.MOUSE_BUTTON_LEFT ? lastLeftClickNanos : lastRightClickNanos;
+        long last = button == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT") ? lastLeftClickNanos : lastRightClickNanos;
         return last == 0L ? -1L : Math.max(0L, (System.nanoTime() - last) / 1_000_000L);
     }
 }
