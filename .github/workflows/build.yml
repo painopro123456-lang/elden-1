@@ -66,7 +66,7 @@ jobs:
         run: gradle --no-daemon clean build --stacktrace
       - name: Verify universal JAR metadata
         run: |
-          JAR=$(find build/libs -maxdepth 1 -type f -name "nova-menu-universal-*.jar" ! -name "*-sources.jar" | head -n 1)
+          JAR=$(find build/libs -maxdepth 1 -type f -name "NovaMenu-*.jar" ! -name "*-sources.jar" | head -n 1)
           test -n "$JAR"
           unzip -p "$JAR" fabric.mod.json | tee /tmp/nova-fabric-mod.json
           grep -Fq '"minecraft": ">=26.2 <26.4"' /tmp/nova-fabric-mod.json
@@ -74,7 +74,7 @@ jobs:
         if: matrix.minecraft == '26.2'
         uses: actions/upload-artifact@v4
         with:
-          name: NovaMenu-universal
-          path: build/libs/nova-menu-universal-*.jar
+          name: NovaMenu
+          path: build/libs/NovaMenu-*.jar
           if-no-files-found: error
           retention-days: 30
