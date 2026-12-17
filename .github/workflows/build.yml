@@ -1,4 +1,4 @@
-name: Build Nova Client
+name: Build Universal Nova Client
 
 on:
   push:
@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   build:
-    name: Minecraft ${{ matrix.minecraft }}
+    name: Compile check on Minecraft ${{ matrix.minecraft }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -62,19 +62,19 @@ jobs:
           sed -i "s/^loader_version=.*/loader_version=${LOADER_VERSION}/" gradle.properties
           sed -i "s/^loom_version=.*/loom_version=${LOOM_VERSION}/" gradle.properties
           cat gradle.properties
-      - name: Compile and package Nova
+      - name: Compile and package universal Nova
         run: gradle --no-daemon clean build --stacktrace
-      - name: Verify JAR Minecraft metadata
-        env:
-          MC_VERSION: ${{ matrix.minecraft }}
+      - name: Verify universal JAR metadata
         run: |
-          JAR=$(find build/libs -maxdepth 1 -type f -name "nova-client-${MC_VERSION}-*.jar" ! -name "*-sources.jar" | head -n 1)
+          JAR=$(find build/libs -maxdepth 1 -type f -name "nova-client-universal-*.jar" ! -name "*-sources.jar" | head -n 1)
           test -n "$JAR"
           unzip -p "$JAR" fabric.mod.json | tee /tmp/nova-fabric-mod.json
-          grep -Fq "\"minecraft\": \"=${MC_VERSION}\"" /tmp/nova-fabric-mod.json
-      - uses: actions/upload-artifact@v4
+          grep -Fq '"minecraft": ">=26.2 <26.4"' /tmp/nova-fabric-mod.json
+      - name: Upload the single universal JAR (26.2 build)
+        if: matrix.minecraft == '26.2'
+        uses: actions/upload-artifact@v4
         with:
-          name: NovaClient-${{ matrix.minecraft }}
-          path: build/libs/nova-client-${{ matrix.minecraft }}-*.jar
+          name: NovaClient-universal
+          path: build/libs/nova-client-universal-*.jar
           if-no-files-found: error
           retention-days: 30
