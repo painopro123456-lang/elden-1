@@ -2,36 +2,28 @@
 
 Client-side Minecraft utility modules, traditional HUD elements and the Nova Studio interface.
 
-## Supported Minecraft builds
+## One universal JAR
 
-The build workflow creates separate JARs for Minecraft 26.2 and 26.3. These are separate game builds, not one JAR with a widened version range.
+Nova is packaged as **one JAR** with the Fabric Loader Minecraft dependency range `>=26.2 <26.4`. Install that same file on Minecraft 26.2 or Minecraft 26.3.
 
-| Minecraft | Fabric Loader | Fabric API | Java | Fabric Loom | Gradle |
-|---|---:|---:|---:|---:|---:|
-| 26.2 | 0.20.1 | 0.161.2+26.2 | 25 | 1.17.1 | 9.5.1 |
-| 26.3 | 0.20.1 | 0.169.4+26.3 | 25 | 1.19-SNAPSHOT | 9.8.2 |
+Fabric API releases remain game-version-specific. Use Fabric API `0.161.2+26.2` on Minecraft 26.2 or `0.169.4+26.3` on Minecraft 26.3. The mod declares Fabric API as a required dependency without pinning one game's API version.
 
-Install the JAR that matches the Minecraft version and use that version's Fabric API. Fabric API builds are version-specific; this does not claim compatibility with every historical or future Fabric API release.
+## Cross-version implementation
 
-## 26.3 input compatibility
+Minecraft 26.3 uses SDL instead of GLFW for window and input handling. Nova's shared input code uses Minecraft's `InputConstants` and a compatibility helper for key polling, focus detection and window titles. Optional legacy raw-mouse and controller functions are handled safely when unavailable. The custom-sky module handles both the 26.2 integer sky-color value and the 26.3 vector value.
 
-Minecraft 26.3 uses SDL instead of GLFW for window and input handling. Nova's shared input code uses Minecraft's `InputConstants` and a small compatibility helper for key polling, focus detection, window titles and optional legacy functions. The raw-mouse preference is a no-op on 26.3 because the game now manages relative mouse mode. Controller enumeration is reported as unavailable where the old GLFW controller API is absent.
+## Continuous integration
 
-## CI artifacts
+GitHub Actions compiles the source against both Minecraft/Fabric API combinations. It publishes **only one universal JAR**, packaged against the 26.2 baseline, after the source passes both compile checks and the embedded Minecraft range is verified.
 
-Each successful matrix job uploads one JAR:
-
-- `NovaClient-26.2`
-- `NovaClient-26.3`
-
-A successful CI build confirms compilation, packaging and the embedded Minecraft version metadata. It does not replace an in-game smoke test on each Minecraft version.
+A successful CI run confirms compilation, packaging and dependency metadata. In-game smoke testing on both Minecraft versions is still required before calling every module runtime-verified.
 
 ## Local build
 
-The checked-in `gradle.properties` defaults to Minecraft 26.2. Use JDK 25 and Gradle 9.5.1, then run:
+The checked-in Gradle properties use Minecraft 26.2 as the bytecode baseline. Use JDK 25 and Gradle 9.5.1, then run:
 
 ```sh
 gradle --no-daemon clean build
 ```
 
-The JAR is written to `build/libs/`.
+The universal JAR is written to `build/libs/nova-client-universal-0.1.0.jar`.
