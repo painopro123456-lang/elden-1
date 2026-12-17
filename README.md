@@ -1,6 +1,6 @@
-# Nova Client
+# Nova Menu
 
-Client-side Minecraft utility modules, traditional HUD elements and the Nova Studio interface.
+Client-side Minecraft utility modules, traditional HUD elements and the Nova Menu interface.
 
 ## One universal JAR
 
@@ -26,4 +26,4 @@ The checked-in Gradle properties use Minecraft 26.2 as the bytecode baseline. Us
 gradle --no-daemon clean build
 ```
 
-The universal JAR is written to `build/libs/nova-client-universal-0.1.0.jar`.
+The universal JAR is written to `build/libs/nova-menu-universal-0.1.0.jar`.
