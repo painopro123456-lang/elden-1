@@ -265,7 +265,7 @@ public final class NovaScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
         if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) NovaAudioModules.playUiClick();
         double mx = click.x(), my = click.y();
-        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (searchBounds != null && searchBounds.contains(mx, my)) { searchFocused = true; return true; }
             searchFocused = false;
             int px = windowX + 114;
@@ -327,10 +327,10 @@ public final class NovaScreen extends Screen {
             capturingKey = false; return true;
         }
         if (searchFocused) {
-            if (key == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
+            if (key == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
             if (key == InputConstants.KEY_RETURN) { searchFocused = false; return true; }
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
+        if (key == InputConstants.KEY_ESCAPE) { onClose(); return true; }
         return super.keyPressed(event);
     }
 
