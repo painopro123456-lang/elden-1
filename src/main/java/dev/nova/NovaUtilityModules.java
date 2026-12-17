@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import com.mojang.blaze3d.platform.InputConstants;
 
 /** Extra local-only tools. These features never send commands or change server state. */
 public final class NovaUtilityModules {
@@ -95,8 +94,8 @@ public final class NovaUtilityModules {
             }
         }
         if (NovaClient.isEnabled("click-delay-display")) {
-            long left = NovaClient.getLastClickDelayMillis(InputConstants.MOUSE_BUTTON_LEFT);
-            long right = NovaClient.getLastClickDelayMillis(InputConstants.MOUSE_BUTTON_RIGHT);
+            long left = NovaClient.getLastClickDelayMillis(NovaPlatform.inputCode("MOUSE_BUTTON_LEFT"));
+            long right = NovaClient.getLastClickDelayMillis(NovaPlatform.inputCode("MOUSE_BUTTON_RIGHT"));
             lines.add("Click delay  LMB " + (left < 0 ? "—" : left + " ms")
                     + "  RMB " + (right < 0 ? "—" : right + " ms"));
         }
