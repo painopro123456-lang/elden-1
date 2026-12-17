@@ -43,8 +43,8 @@ public final class NovaClient implements ClientModInitializer {
     public void onInitializeClient() {
         NovaModules.load();
         CONFIG = NovaConfig.load();
-        NovaChatModules.initialize();
-        NovaReconnectModules.initialize();
+        runSafely("chat features initialization", NovaChatModules::initialize);
+        runSafely("reconnect features initialization", NovaReconnectModules::initialize);
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
@@ -113,28 +113,30 @@ public final class NovaClient implements ClientModInitializer {
             restoreZoom(client);
             return;
         }
-        playTicks++;
-        if (player.getHealth() <= 0.0F && !wasDead) {
-            CONFIG.lastDeath = player.blockPosition().toShortString();
-            CONFIG.save();
-            wasDead = true;
-        } else if (player.getHealth() > 0.0F) {
-            wasDead = false;
-        }
-        if (client.gui.screen() == null) {
-            runSafely("module keybinds", () -> pollModuleKeybinds(client));
-            if (isEnabled("sprint") && player.getDeltaMovement().horizontalDistanceSqr() > 0.00001) {
-                player.setSprinting(true);
+        runSafely("player state and movement features", () -> {
+            playTicks++;
+            if (player.getHealth() <= 0.0F && !wasDead) {
+                CONFIG.lastDeath = player.blockPosition().toShortString();
+                CONFIG.save();
+                wasDead = true;
+            } else if (player.getHealth() > 0.0F) {
+                wasDead = false;
             }
-        }
-        boolean shouldZoom = isEnabled("zoom") && client.gui.screen() == null && zoomHoldKey.isDown();
-        if (shouldZoom) {
-            if (!zooming) savedFov = client.options.fov().get();
-            if (savedFov >= 0) client.options.fov().set(Math.max(30, Math.min(110, (int) (savedFov / 2.5F))));
-            zooming = true;
-        } else {
-            restoreZoom(client);
-        }
+            if (client.gui.screen() == null) {
+                runSafely("module keybinds", () -> pollModuleKeybinds(client));
+                if (isEnabled("sprint") && player.getDeltaMovement().horizontalDistanceSqr() > 0.00001) {
+                    player.setSprinting(true);
+                }
+            }
+            boolean shouldZoom = isEnabled("zoom") && client.gui.screen() == null && zoomHoldKey.isDown();
+            if (shouldZoom) {
+                if (!zooming) savedFov = client.options.fov().get();
+                if (savedFov >= 0) client.options.fov().set(Math.max(30, Math.min(110, (int) (savedFov / 2.5F))));
+                zooming = true;
+            } else {
+                restoreZoom(client);
+            }
+        });
     }
 
     private static void handleHotbarKeys(Minecraft client) {
