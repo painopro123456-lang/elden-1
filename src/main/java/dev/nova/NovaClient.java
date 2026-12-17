@@ -28,6 +28,7 @@ public final class NovaClient implements ClientModInitializer {
     private static boolean zooming;
     private static int savedFov = -1;
     private static final Set<String> LAST_KEY_STATE = new HashSet<>();
+    private static final Set<String> FAILED_GUARDS = new HashSet<>();
     private static final ArrayDeque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final ArrayDeque<Long> RIGHT_CLICKS = new ArrayDeque<>();
     private static boolean wasDead;
@@ -62,10 +63,29 @@ public final class NovaClient implements ClientModInitializer {
                     NovaPlatform.inputCode("KEY_NUMPAD" + (i + 1)), category
             ));
         }
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "main_hud"), NovaHud::render);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "main_hud"),
+                (graphics, tickCounter) -> runSafely("HUD render", () -> NovaHud.render(graphics, tickCounter)));
         ClientTickEvents.END_CLIENT_TICK.register(NovaClient::tick);
         System.out.println("[Nova] Loaded " + NovaModules.all().size() + " catalogue modules; "
                 + NovaModules.implementedCount() + " are implemented in this build.");
+    }
+
+
+    /**
+     * Isolates optional client features so one incompatible module cannot take
+     * down the whole Minecraft client. A failed feature is disabled for this
+     * session and logged once; core game ticks continue normally.
+     */
+    private static void runSafely(String feature, Runnable action) {
+        if (FAILED_GUARDS.contains(feature)) return;
+        try {
+            action.run();
+        } catch (RuntimeException | LinkageError exception) {
+            if (FAILED_GUARDS.add(feature)) {
+                System.err.println("[Nova] Disabled failing feature for this session: " + feature);
+                exception.printStackTrace(System.err);
+            }
+        }
     }
 
     private static void tick(Minecraft client) {
@@ -75,15 +95,15 @@ public final class NovaClient implements ClientModInitializer {
             System.gc();
         }
         wasInWorld = currentlyInWorld;
-        NovaHud.tick(client);
-        NovaUtilityModules.tick(client);
-        NovaOptionModules.tick(client);
-        NovaAudioModules.tick(client);
-        handleShaderRefresh(client);
-        handleQuickInventoryKey(client);
-        syncChunkBorders(client);
-        handleHotbarKeys(client);
-        NovaClipboardScreenshot.tick();
+        runSafely("HUD tick", () -> NovaHud.tick(client));
+        runSafely("utility modules", () -> NovaUtilityModules.tick(client));
+        runSafely("option modules", () -> NovaOptionModules.tick(client));
+        runSafely("audio modules", () -> NovaAudioModules.tick(client));
+        runSafely("resource refresh", () -> handleShaderRefresh(client));
+        runSafely("quick inventory", () -> handleQuickInventoryKey(client));
+        runSafely("chunk border display", () -> syncChunkBorders(client));
+        runSafely("hotbar key handling", () -> handleHotbarKeys(client));
+        runSafely("screenshot helper", NovaClipboardScreenshot::tick);
         while (openMenuKey.consumeClick()) {
             if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen());
         }
@@ -102,7 +122,7 @@ public final class NovaClient implements ClientModInitializer {
             wasDead = false;
         }
         if (client.gui.screen() == null) {
-            pollModuleKeybinds(client);
+            runSafely("module keybinds", () -> pollModuleKeybinds(client));
             if (isEnabled("sprint") && player.getDeltaMovement().horizontalDistanceSqr() > 0.00001) {
                 player.setSprinting(true);
             }
