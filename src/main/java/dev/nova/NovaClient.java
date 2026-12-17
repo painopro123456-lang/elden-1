@@ -1,6 +1,5 @@
 package dev.nova;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
@@ -205,7 +204,7 @@ public final class NovaClient implements ClientModInitializer {
                 : button == NovaPlatform.inputCode("MOUSE_BUTTON_RIGHT") ? RIGHT_CLICKS : null;
         if (queue == null) return;
         queue.addLast(now);
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) lastLeftClickNanos = now;
+        if (button == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT")) lastLeftClickNanos = now;
         else lastRightClickNanos = now;
         trim(queue, now);
     }
