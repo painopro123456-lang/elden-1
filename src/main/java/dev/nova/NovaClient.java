@@ -49,18 +49,18 @@ public final class NovaClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
         openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.open_menu", InputConstants.KEY_RSHIFT, category
+                "key.nova.open_menu", NovaPlatform.inputCode("KEY_RSHIFT"), category
         ));
         zoomHoldKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.hold_zoom", InputConstants.KEY_C, category
+                "key.nova.hold_zoom", NovaPlatform.inputCode("KEY_C"), category
         ));
         quickInventoryKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.nova.quick_inventory", InputConstants.KEY_I, category
+                "key.nova.quick_inventory", NovaPlatform.inputCode("KEY_I"), category
         ));
         for (int i = 0; i < NUMPAD_HOTBAR_KEYS.length; i++) {
             NUMPAD_HOTBAR_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                     "key.nova.hotbar_numpad_" + (i + 1),
-                    InputConstants.KEY_NUMPAD1 + i, category
+                    NovaPlatform.inputCode("KEY_NUMPAD" + (i + 1)), category
             ));
         }
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "main_hud"), NovaHud::render);
@@ -201,8 +201,8 @@ public final class NovaClient implements ClientModInitializer {
 
     public static void recordClick(int button) {
         long now = System.nanoTime();
-        ArrayDeque<Long> queue = button == InputConstants.MOUSE_BUTTON_LEFT ? LEFT_CLICKS
-                : button == InputConstants.MOUSE_BUTTON_RIGHT ? RIGHT_CLICKS : null;
+        ArrayDeque<Long> queue = button == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT") ? LEFT_CLICKS
+                : button == NovaPlatform.inputCode("MOUSE_BUTTON_RIGHT") ? RIGHT_CLICKS : null;
         if (queue == null) return;
         queue.addLast(now);
         if (button == InputConstants.MOUSE_BUTTON_LEFT) lastLeftClickNanos = now;
