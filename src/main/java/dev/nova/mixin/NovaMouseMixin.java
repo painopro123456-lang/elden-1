@@ -1,5 +1,6 @@
 package dev.nova.mixin;
 import dev.nova.NovaClient;
+import dev.nova.NovaPlatform;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
 import com.mojang.blaze3d.platform.InputConstants;
