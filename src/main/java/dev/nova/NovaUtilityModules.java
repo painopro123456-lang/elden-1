@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Extra local-only tools. These features never send commands or change server state. */
 public final class NovaUtilityModules {
@@ -36,21 +36,14 @@ public final class NovaUtilityModules {
         if (waypointEnabled && !previousWaypoint && client.player != null) waypoint = client.player.position();
         previousWaypoint = waypointEnabled;
 
-        long window = client.getWindow().handle();
         boolean rawMouse = NovaClient.isEnabled("raw-mouse-input");
         if (rawMouse != previousRawMouse) {
-            try {
-                if (GLFW.glfwRawMouseMotionSupported()) {
-                    GLFW.glfwSetInputMode(window, GLFW.GLFW_RAW_MOUSE_MOTION,
-                            rawMouse ? GLFW.GLFW_TRUE : GLFW.GLFW_FALSE);
-                }
-            } catch (IllegalStateException ignored) {
-                // The game window may not be focused during startup or shutdown.
-            }
+            // No-op on SDL builds: Minecraft 26.3 now manages relative mouse mode natively.
+            NovaPlatform.updateRawMouseInput(client, rawMouse);
             previousRawMouse = rawMouse;
         }
 
-        boolean unfocused = GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) == GLFW.GLFW_FALSE;
+        boolean unfocused = !NovaPlatform.isWindowFocused(client);
         boolean lowerBackgroundFps = NovaClient.isEnabled("background-fps") && unfocused;
         if (lowerBackgroundFps && !previousBackground) {
             savedFrameLimit = client.options.framerateLimit().get();
@@ -62,13 +55,13 @@ public final class NovaUtilityModules {
         previousBackground = lowerBackgroundFps;
 
         boolean customTitle = NovaClient.isEnabled("window-title");
-        if (customTitle && !previousWindowTitle) originalWindowTitle = GLFW.glfwGetWindowTitle(window);
+        if (customTitle && !previousWindowTitle) originalWindowTitle = NovaPlatform.readWindowTitle(client);
         if (customTitle) {
             var server = client.getCurrentServer();
             String target = server == null ? "Singleplayer" : server.ip;
-            GLFW.glfwSetWindowTitle(window, "Nova Client  |  " + target + "  |  " + client.getFps() + " FPS");
+            NovaPlatform.setWindowTitle(client, "Nova Client  |  " + target + "  |  " + client.getFps() + " FPS");
         } else if (previousWindowTitle && originalWindowTitle != null) {
-            GLFW.glfwSetWindowTitle(window, originalWindowTitle);
+            NovaPlatform.setWindowTitle(client, originalWindowTitle);
         }
         previousWindowTitle = customTitle;
     }
@@ -102,8 +95,8 @@ public final class NovaUtilityModules {
             }
         }
         if (NovaClient.isEnabled("click-delay-display")) {
-            long left = NovaClient.getLastClickDelayMillis(GLFW.GLFW_MOUSE_BUTTON_LEFT);
-            long right = NovaClient.getLastClickDelayMillis(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+            long left = NovaClient.getLastClickDelayMillis(InputConstants.MOUSE_BUTTON_LEFT);
+            long right = NovaClient.getLastClickDelayMillis(InputConstants.MOUSE_BUTTON_RIGHT);
             lines.add("Click delay  LMB " + (left < 0 ? "—" : left + " ms")
                     + "  RMB " + (right < 0 ? "—" : right + " ms"));
         }
