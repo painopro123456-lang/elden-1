@@ -263,7 +263,7 @@ public final class NovaScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
-        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) NovaAudioModules.playUiClick();
+        if (click.button() == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT")) NovaAudioModules.playUiClick();
         double mx = click.x(), my = click.y();
         if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (searchBounds != null && searchBounds.contains(mx, my)) { searchFocused = true; return true; }
@@ -294,7 +294,7 @@ public final class NovaScreen extends Screen {
             if (resetBounds != null && resetBounds.contains(mx, my) && selected != null) {
                 NovaClient.CONFIG.setKeybind(selected.id, -1); capturingKey = false; return true;
             }
-        } else if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+        } else if (click.button() == NovaPlatform.inputCode("MOUSE_BUTTON_RIGHT")) {
             for (TileBounds b : tileBounds) {
                 if (b.contains(mx, my)) {
                     if (NovaClient.CONFIG.pinned.contains(b.module.id)) NovaClient.CONFIG.pinned.remove(b.module.id);
@@ -317,18 +317,18 @@ public final class NovaScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
-        if (searchFocused && NovaClient.isEnabled("key-repeat-delay") && key == InputConstants.KEY_BACKSPACE) {
+        if (searchFocused && NovaClient.isEnabled("key-repeat-delay") && key == NovaPlatform.inputCode("KEY_BACKSPACE")) {
             long now = System.nanoTime();
             if (now - lastSearchBackspaceNanos < 140_000_000L) return true;
             lastSearchBackspaceNanos = now;
         }
         if (capturingKey && selected != null && selected.implemented) {
-            NovaClient.CONFIG.setKeybind(selected.id, key == InputConstants.KEY_ESCAPE ? NovaPlatform.unboundKeyCode() : key);
+            NovaClient.CONFIG.setKeybind(selected.id, key == NovaPlatform.inputCode("KEY_ESCAPE") ? NovaPlatform.unboundKeyCode() : key);
             capturingKey = false; return true;
         }
         if (searchFocused) {
             if (key == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
-            if (key == InputConstants.KEY_RETURN) { searchFocused = false; return true; }
+            if (key == NovaPlatform.inputCode("KEY_RETURN")) { searchFocused = false; return true; }
         }
         if (key == InputConstants.KEY_ESCAPE) { onClose(); return true; }
         return super.keyPressed(event);
@@ -356,18 +356,15 @@ public final class NovaScreen extends Screen {
     public void onClose() { NovaClient.CONFIG.save(); super.onClose(); }
 
     private String keyLabel(int key) {
-        return switch (key) {
-            case InputConstants.KEY_SPACE -> "SPACE";
-            case InputConstants.KEY_LSHIFT -> "L-SHIFT";
-            case InputConstants.KEY_RSHIFT -> "R-SHIFT";
-            case InputConstants.KEY_LCONTROL -> "L-CTRL";
-            case InputConstants.KEY_RCONTROL -> "R-CTRL";
-            case InputConstants.KEY_LALT -> "L-ALT";
-            case InputConstants.KEY_RALT -> "R-ALT";
-            default -> "KEY " + key;
-        };
+        if (key == NovaPlatform.inputCode("KEY_SPACE")) return "SPACE";
+        if (key == NovaPlatform.inputCode("KEY_LSHIFT")) return "L-SHIFT";
+        if (key == NovaPlatform.inputCode("KEY_RSHIFT")) return "R-SHIFT";
+        if (key == NovaPlatform.inputCode("KEY_LCONTROL")) return "L-CTRL";
+        if (key == NovaPlatform.inputCode("KEY_RCONTROL")) return "R-CTRL";
+        if (key == NovaPlatform.inputCode("KEY_LALT")) return "L-ALT";
+        if (key == NovaPlatform.inputCode("KEY_RALT")) return "R-ALT";
+        return "KEY " + key;
     }
-
     private int categoryColor(String name) {
         return switch (name) {
             case "Visual" -> 0xFF9B7BFF;
