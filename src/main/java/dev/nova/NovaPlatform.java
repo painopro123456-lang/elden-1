@@ -43,6 +43,22 @@ public final class NovaPlatform {
     }
 
     /**
+     * Minecraft 26.3's SDL text backend needs explicit focus notifications for
+     * custom text input. This method is absent on 26.2, so keep the bridge optional.
+     */
+    public static void updateTextInputFocus(boolean focused) {
+        try {
+            Minecraft client = Minecraft.getInstance();
+            Method accessor = client.getClass().getMethod("textInputManager");
+            Object manager = accessor.invoke(client);
+            Method update = manager.getClass().getMethod("onTextInputFocusChange", boolean.class);
+            update.invoke(manager, focused);
+        } catch (ReflectiveOperationException ignored) {
+            // Minecraft 26.2 has no SDL text-input focus manager.
+        }
+    }
+
+    /**
      * InputConstants changed from isKeyDown(windowHandle, key) to isKeyDown(key)
      * when Minecraft moved from GLFW to SDL in 26.3.
      */
