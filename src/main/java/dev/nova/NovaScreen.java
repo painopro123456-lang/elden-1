@@ -10,7 +10,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import com.mojang.blaze3d.platform.InputConstants;
 
 public final class NovaScreen extends Screen {
     private static final int WHITE = 0xFFF0F3FA;
@@ -38,7 +37,7 @@ public final class NovaScreen extends Screen {
     private TileBounds searchBounds, enabledBounds, keybindBounds, resetBounds;
 
     public NovaScreen() {
-        super(Component.literal("Nova Studio"));
+        super(Component.literal("Nova Menu"));
         if (selected == null && !NovaModules.all().isEmpty()) selected = NovaModules.all().get(0);
         profile = NovaClient.CONFIG.activeProfile;
     }
@@ -66,7 +65,7 @@ public final class NovaScreen extends Screen {
     private void drawHeader(GuiGraphicsExtractor g) {
         g.text(font, "N", windowX + 20, windowY + 17, 0xFF8B7BFF);
         g.text(font, "NOVA", windowX + 39, windowY + 16, WHITE);
-        g.text(font, "CLIENT", windowX + 40, windowY + 29, MUTED);
+        g.text(font, "MENU", windowX + 40, windowY + 29, MUTED);
         int profileX = windowX + 114;
         int profileY = windowY + 13;
         for (String name : new String[]{"PvP", "Survival", "Builder"}) {
@@ -266,7 +265,7 @@ public final class NovaScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
         if (click.button() == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT")) NovaAudioModules.playUiClick();
         double mx = click.x(), my = click.y();
-        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+        if (click.button() == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT")) {
             if (searchBounds != null && searchBounds.contains(mx, my)) { setSearchFocused(true); return true; }
             setSearchFocused(false);
             int px = windowX + 114;
@@ -328,10 +327,10 @@ public final class NovaScreen extends Screen {
             capturingKey = false; return true;
         }
         if (searchFocused) {
-            if (key == InputConstants.KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
+            if (key == NovaPlatform.inputCode("KEY_BACKSPACE") && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
             if (key == NovaPlatform.inputCode("KEY_RETURN")) { setSearchFocused(false); return true; }
         }
-        if (key == InputConstants.KEY_ESCAPE) { onClose(); return true; }
+        if (key == NovaPlatform.inputCode("KEY_ESCAPE")) { onClose(); return true; }
         return super.keyPressed(event);
     }
 
