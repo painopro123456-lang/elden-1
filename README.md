@@ -1,15 +1,37 @@
-# Nova Client for Minecraft 26.2
+# Nova Client
 
-Client-side Fabric mod based on the uploaded Nova Studio HTML interface.
+Client-side Minecraft utility modules, traditional HUD elements and the Nova Studio interface.
 
-Requirements: Minecraft Java 26.2, Fabric Loader 0.20.1+, Fabric API 0.161.2+26.2, Java 25.
+## Supported Minecraft builds
 
-Open the menu with Right Shift. Right-click a module tile to pin it to Quick access. Select a module to inspect it; working modules can be toggled and assigned a key. Profiles are PvP, Survival and Builder. Settings are saved locally in .minecraft/config/nova.json.
+The build workflow creates separate JARs for Minecraft 26.2 and 26.3. These are separate game builds, not one JAR with a widened version range.
 
-The full 125-entry catalogue from NovaStudio.html is included. This build has 33 working modules; remaining entries are visibly marked as not wired rather than pretending to work.
+| Minecraft | Fabric Loader | Fabric API | Java | Fabric Loom | Gradle |
+|---|---:|---:|---:|---:|---:|
+| 26.2 | 0.20.1 | 0.161.2+26.2 | 25 | 1.17.1 | 9.5.1 |
+| 26.3 | 0.20.1 | 0.169.4+26.3 | 25 | 1.19-SNAPSHOT | 9.8.2 |
 
-Implemented: hold-to-zoom (C), fullbright, custom crosshair, Armor Status, FPS, Coordinates, CPS, Keystrokes, Ping, Toggle Sprint, Clock, Speedometer, Direction, Memory Usage, Held Item, Item Counter, Arrow Counter, Hunger Info, XP Progress, Health Text, Chunk Coordinates, Server Address, Player Count, Playtime, Totem Counter, Day Counter, Light Level, Biome Overlay, Time of Day, Spawn Distance, Block Info, Height Limit, Nether Coordinates and Death Coordinates.
+Install the JAR that matches the Minecraft version and use that version's Fabric API. Fabric API builds are version-specific; this does not claim compatibility with every historical or future Fabric API release.
 
-Build with Java 25 and Gradle 9.5.1 by running gradle build. The JAR is in build/libs. GitHub Actions also builds and publishes a JAR artifact.
+## 26.3 input compatibility
 
-This is a client-only mod. Do not install it on a server.
+Minecraft 26.3 uses SDL instead of GLFW for window and input handling. Nova's shared input code uses Minecraft's `InputConstants` and a small compatibility helper for key polling, focus detection, window titles and optional legacy functions. The raw-mouse preference is a no-op on 26.3 because the game now manages relative mouse mode. Controller enumeration is reported as unavailable where the old GLFW controller API is absent.
+
+## CI artifacts
+
+Each successful matrix job uploads one JAR:
+
+- `NovaClient-26.2`
+- `NovaClient-26.3`
+
+A successful CI build confirms compilation, packaging and the embedded Minecraft version metadata. It does not replace an in-game smoke test on each Minecraft version.
+
+## Local build
+
+The checked-in `gradle.properties` defaults to Minecraft 26.2. Use JDK 25 and Gradle 9.5.1, then run:
+
+```sh
+gradle --no-daemon clean build
+```
+
+The JAR is written to `build/libs/`.
