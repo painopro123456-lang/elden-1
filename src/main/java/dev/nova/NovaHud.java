@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.BlockHitResult;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public final class NovaHud {
     private static final int TEXT = 0xFFF0F3FA;
@@ -95,8 +95,8 @@ public final class NovaHud {
         if (NovaClient.isEnabled("keystrokes")) renderKeystrokes(graphics, font, client, graphics.guiHeight());
         if (NovaClient.isEnabled("crosshair")) renderCrosshair(graphics, graphics.guiWidth(), graphics.guiHeight());
         if (NovaClient.isEnabled("cps")) {
-            String cps = "LMB " + NovaClient.getCps(GLFW.GLFW_MOUSE_BUTTON_LEFT)
-                    + "   RMB " + NovaClient.getCps(GLFW.GLFW_MOUSE_BUTTON_RIGHT) + " CPS";
+            String cps = "LMB " + NovaClient.getCps(NovaPlatform.inputCode("MOUSE_BUTTON_LEFT"))
+                    + "   RMB " + NovaClient.getCps(NovaPlatform.inputCode("MOUSE_BUTTON_RIGHT")) + " CPS";
             int x = (graphics.guiWidth() - font.width(cps)) / 2;
             int yCps = graphics.guiHeight() / 2 + 20;
             graphics.text(font, cps, x + 1, yCps + 1, 0x99000000);
@@ -190,14 +190,12 @@ public final class NovaHud {
             }
         }
         if (NovaClient.isEnabled("controller-tweaks")) {
-            List<String> controllers = new ArrayList<>();
-            for (int jid = GLFW.GLFW_JOYSTICK_1; jid <= GLFW.GLFW_JOYSTICK_LAST; jid++) {
-                if (GLFW.glfwJoystickPresent(jid)) {
-                    String name = GLFW.glfwGetJoystickName(jid);
-                    controllers.add(name == null || name.isBlank() ? "Controller " + (jid + 1) : name);
-                }
+            List<String> controllers = NovaPlatform.controllerNames();
+            if (controllers == null) {
+                lines.add("Controllers  Unavailable on this Minecraft version");
+            } else {
+                lines.add("Controllers  " + (controllers.isEmpty() ? "None detected" : String.join(", ", controllers)));
             }
-            lines.add("Controllers  " + (controllers.isEmpty() ? "None detected" : String.join(", ", controllers)));
         }
         if (NovaClient.isEnabled("chunk-build-threads")) {
             long workers = Thread.getAllStackTraces().keySet().stream()

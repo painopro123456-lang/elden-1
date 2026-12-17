@@ -1,15 +1,29 @@
-# Nova Client for Minecraft 26.2
+# Nova Menu
 
-Client-side Fabric mod based on the uploaded Nova Studio HTML interface.
+Client-side Minecraft utility modules, traditional HUD elements and the Nova Menu interface.
 
-Requirements: Minecraft Java 26.2, Fabric Loader 0.20.1+, Fabric API 0.161.2+26.2, Java 25.
+## One universal JAR
 
-Open the menu with Right Shift. Right-click a module tile to pin it to Quick access. Select a module to inspect it; working modules can be toggled and assigned a key. Profiles are PvP, Survival and Builder. Settings are saved locally in .minecraft/config/nova.json.
+Nova is packaged as **one JAR** with the Fabric Loader Minecraft dependency range `>=26.2 <26.4`. Install that same file on Minecraft 26.2 or Minecraft 26.3.
 
-The full 125-entry catalogue from NovaStudio.html is included. This build has 33 working modules; remaining entries are visibly marked as not wired rather than pretending to work.
+Fabric API releases remain game-version-specific. Use Fabric API `0.161.2+26.2` on Minecraft 26.2 or `0.169.4+26.3` on Minecraft 26.3. The mod declares Fabric API as a required dependency without pinning one game's API version.
 
-Implemented: hold-to-zoom (C), fullbright, custom crosshair, Armor Status, FPS, Coordinates, CPS, Keystrokes, Ping, Toggle Sprint, Clock, Speedometer, Direction, Memory Usage, Held Item, Item Counter, Arrow Counter, Hunger Info, XP Progress, Health Text, Chunk Coordinates, Server Address, Player Count, Playtime, Totem Counter, Day Counter, Light Level, Biome Overlay, Time of Day, Spawn Distance, Block Info, Height Limit, Nether Coordinates and Death Coordinates.
+## Cross-version implementation
 
-Build with Java 25 and Gradle 9.5.1 by running gradle build. The JAR is in build/libs. GitHub Actions also builds and publishes a JAR artifact.
+Minecraft 26.3 uses SDL instead of GLFW for window and input handling. Nova's shared input code uses Minecraft's `InputConstants` and a compatibility helper for key polling, focus detection and window titles. Optional legacy raw-mouse and controller functions are handled safely when unavailable. The custom-sky module handles both the 26.2 integer sky-color value and the 26.3 vector value.
 
-This is a client-only mod. Do not install it on a server.
+## Continuous integration
+
+GitHub Actions compiles the source against both Minecraft/Fabric API combinations. It publishes **only one universal JAR**, packaged against the 26.2 baseline, after the source passes both compile checks and the embedded Minecraft range is verified.
+
+A successful CI run confirms compilation, packaging and dependency metadata. In-game smoke testing on both Minecraft versions is still required before calling every module runtime-verified.
+
+## Local build
+
+The checked-in Gradle properties use Minecraft 26.2 as the bytecode baseline. Use JDK 25 and Gradle 9.5.1, then run:
+
+```sh
+gradle --no-daemon clean build
+```
+
+The universal JAR is written to `build/libs/nova-menu-universal-0.1.0.jar`.

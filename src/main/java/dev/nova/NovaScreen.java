@@ -2,6 +2,7 @@ package dev.nova;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -9,7 +10,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 public final class NovaScreen extends Screen {
     private static final int WHITE = 0xFFF0F3FA;
@@ -37,7 +37,7 @@ public final class NovaScreen extends Screen {
     private TileBounds searchBounds, enabledBounds, keybindBounds, resetBounds;
 
     public NovaScreen() {
-        super(Component.literal("Nova Studio"));
+        super(Component.literal("Nova Menu"));
         if (selected == null && !NovaModules.all().isEmpty()) selected = NovaModules.all().get(0);
         profile = NovaClient.CONFIG.activeProfile;
     }
@@ -65,7 +65,7 @@ public final class NovaScreen extends Screen {
     private void drawHeader(GuiGraphicsExtractor g) {
         g.text(font, "N", windowX + 20, windowY + 17, 0xFF8B7BFF);
         g.text(font, "NOVA", windowX + 39, windowY + 16, WHITE);
-        g.text(font, "CLIENT", windowX + 40, windowY + 29, MUTED);
+        g.text(font, "MENU", windowX + 40, windowY + 29, MUTED);
         int profileX = windowX + 114;
         int profileY = windowY + 13;
         for (String name : new String[]{"PvP", "Survival", "Builder"}) {
@@ -230,7 +230,7 @@ public final class NovaScreen extends Screen {
             g.fill(x + 14, rowY - 8, x + rightW - 14, rowY - 7, LINE);
             g.text(font, "Keybind", x + 16, rowY + 5, WHITE);
             int key = NovaClient.CONFIG.getKeybind(selected.id);
-            String label = capturingKey ? "Press a key" : key < 0 ? "None" : keyLabel(key);
+            String label = capturingKey ? "Press a key" : NovaPlatform.isUnboundKey(key) ? "None" : keyLabel(key);
             int keyW = Math.max(76, font.width(label) + 20);
             pill(g, x + rightW - keyW - 16, rowY - 1, keyW, 26, capturingKey ? 0x553A315C : 0x44252F43, capturingKey ? 0xFF8B7BFF : LINE);
             g.text(font, label, x + rightW - keyW - 16 + (keyW - font.width(label)) / 2, rowY + 7, capturingKey ? 0xFFC4B8FF : WHITE);
@@ -263,11 +263,11 @@ public final class NovaScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
-        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) NovaAudioModules.playUiClick();
+        if (click.button() == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT")) NovaAudioModules.playUiClick();
         double mx = click.x(), my = click.y();
-        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            if (searchBounds != null && searchBounds.contains(mx, my)) { searchFocused = true; return true; }
-            searchFocused = false;
+        if (click.button() == NovaPlatform.inputCode("MOUSE_BUTTON_LEFT")) {
+            if (searchBounds != null && searchBounds.contains(mx, my)) { setSearchFocused(true); return true; }
+            setSearchFocused(false);
             int px = windowX + 114;
             for (String name : new String[]{"PvP", "Survival", "Builder"}) {
                 int w = font.width(name) + 24;
@@ -294,7 +294,7 @@ public final class NovaScreen extends Screen {
             if (resetBounds != null && resetBounds.contains(mx, my) && selected != null) {
                 NovaClient.CONFIG.setKeybind(selected.id, -1); capturingKey = false; return true;
             }
-        } else if (click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        } else if (click.button() == NovaPlatform.inputCode("MOUSE_BUTTON_RIGHT")) {
             for (TileBounds b : tileBounds) {
                 if (b.contains(mx, my)) {
                     if (NovaClient.CONFIG.pinned.contains(b.module.id)) NovaClient.CONFIG.pinned.remove(b.module.id);
@@ -317,20 +317,20 @@ public final class NovaScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
-        if (searchFocused && NovaClient.isEnabled("key-repeat-delay") && key == GLFW.GLFW_KEY_BACKSPACE) {
+        if (searchFocused && NovaClient.isEnabled("key-repeat-delay") && key == NovaPlatform.inputCode("KEY_BACKSPACE")) {
             long now = System.nanoTime();
             if (now - lastSearchBackspaceNanos < 140_000_000L) return true;
             lastSearchBackspaceNanos = now;
         }
         if (capturingKey && selected != null && selected.implemented) {
-            NovaClient.CONFIG.setKeybind(selected.id, key == GLFW.GLFW_KEY_ESCAPE ? -1 : key);
+            NovaClient.CONFIG.setKeybind(selected.id, key == NovaPlatform.inputCode("KEY_ESCAPE") ? NovaPlatform.unboundKeyCode() : key);
             capturingKey = false; return true;
         }
         if (searchFocused) {
-            if (key == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
-            if (key == GLFW.GLFW_KEY_ENTER) { searchFocused = false; return true; }
+            if (key == NovaPlatform.inputCode("KEY_BACKSPACE") && !search.isEmpty()) { search = search.substring(0, search.length() - 1); scrollRow = 0; return true; }
+            if (key == NovaPlatform.inputCode("KEY_RETURN")) { setSearchFocused(false); return true; }
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
+        if (key == NovaPlatform.inputCode("KEY_ESCAPE")) { onClose(); return true; }
         return super.keyPressed(event);
     }
 
@@ -353,21 +353,23 @@ public final class NovaScreen extends Screen {
     }
 
     @Override
-    public void onClose() { NovaClient.CONFIG.save(); super.onClose(); }
+    public void onClose() { setSearchFocused(false); NovaClient.CONFIG.save(); super.onClose(); }
 
-    private String keyLabel(int key) {
-        return switch (key) {
-            case GLFW.GLFW_KEY_SPACE -> "SPACE";
-            case GLFW.GLFW_KEY_LEFT_SHIFT -> "L-SHIFT";
-            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "R-SHIFT";
-            case GLFW.GLFW_KEY_LEFT_CONTROL -> "L-CTRL";
-            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "R-CTRL";
-            case GLFW.GLFW_KEY_LEFT_ALT -> "L-ALT";
-            case GLFW.GLFW_KEY_RIGHT_ALT -> "R-ALT";
-            default -> GLFW.glfwGetKeyName(key, 0) == null ? "KEY " + key : GLFW.glfwGetKeyName(key, 0).toUpperCase();
-        };
+    private void setSearchFocused(boolean focused) {
+        if (searchFocused == focused) return;
+        searchFocused = focused;
+        NovaPlatform.updateTextInputFocus(focused);
     }
-
+    private String keyLabel(int key) {
+        if (key == NovaPlatform.inputCode("KEY_SPACE")) return "SPACE";
+        if (key == NovaPlatform.inputCode("KEY_LSHIFT")) return "L-SHIFT";
+        if (key == NovaPlatform.inputCode("KEY_RSHIFT")) return "R-SHIFT";
+        if (key == NovaPlatform.inputCode("KEY_LCONTROL")) return "L-CTRL";
+        if (key == NovaPlatform.inputCode("KEY_RCONTROL")) return "R-CTRL";
+        if (key == NovaPlatform.inputCode("KEY_LALT")) return "L-ALT";
+        if (key == NovaPlatform.inputCode("KEY_RALT")) return "R-ALT";
+        return "KEY " + key;
+    }
     private int categoryColor(String name) {
         return switch (name) {
             case "Visual" -> 0xFF9B7BFF;
