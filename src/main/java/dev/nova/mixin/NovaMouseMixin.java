@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class NovaMouseMixin {
     @Inject(method="onButton", at=@At("HEAD"))
     private void nova$recordCps(long window, MouseButtonInfo info, int action, CallbackInfo ci) {
-        if (action == InputConstants.PRESS) NovaClient.recordClick(info.button());
+        if (action == NovaPlatform.inputCode("PRESS")) NovaClient.recordClick(info.button());
     }
 }
