@@ -364,7 +364,7 @@ public final class NovaScreen extends Screen {
             case InputConstants.KEY_RCONTROL -> "R-CTRL";
             case InputConstants.KEY_LALT -> "L-ALT";
             case InputConstants.KEY_RALT -> "R-ALT";
-            default -> NovaPlatform.keyName(new KeyEvent(key, 0, 0));
+            default -> "KEY " + key;
         };
     }
 
