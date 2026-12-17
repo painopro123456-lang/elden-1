@@ -1,13 +1,11 @@
 package dev.nova;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.input.KeyEvent;
 
 /**
  * Small compatibility layer for Minecraft's 26.2 GLFW and 26.3 SDL input backends.
@@ -136,45 +134,4 @@ public final class NovaPlatform {
         if (client != null && client.getWindow() != null) client.getWindow().setTitle(title);
     }
 
-    /** Resolve display names without linking to the old native GLFW key-name function. */
-    public static String keyName(KeyEvent event) {
-        if (event == null) return "Unknown";
-        try {
-            Object key = null;
-            for (Method method : InputConstants.class.getMethods()) {
-                if (!method.getName().equals("getKey") || !Modifier.isStatic(method.getModifiers())) continue;
-                Class<?>[] parameters = method.getParameterTypes();
-                if (parameters.length == 1 && parameters[0].isInstance(event)) {
-                    key = method.invoke(null, event);
-                    break;
-                }
-            }
-            if (key == null) {
-                int scanCode = 0;
-                for (String accessor : new String[]{"scancode", "scanCode"}) {
-                    try {
-                        scanCode = ((Number) event.getClass().getMethod(accessor).invoke(event)).intValue();
-                        break;
-                    } catch (ReflectiveOperationException ignored) {
-                        // This event accessor differs between supported versions.
-                    }
-                }
-                Method oldGetKey = InputConstants.class.getMethod("getKey", int.class, int.class);
-                key = oldGetKey.invoke(null, event.key(), scanCode);
-            }
-            Method displayName = key.getClass().getMethod("getDisplayName");
-            Object component = displayName.invoke(key);
-            String value = component == null ? null : component.toString();
-            if (component != null) {
-                try {
-                    value = component.getClass().getMethod("getString").invoke(component).toString();
-                } catch (ReflectiveOperationException ignored) {
-                    // Fall back to the component's toString implementation.
-                }
-            }
-            return value == null || value.isBlank() ? "KEY " + event.key() : value.toUpperCase();
-        } catch (ReflectiveOperationException exception) {
-            return "KEY " + event.key();
-        }
-    }
 }
